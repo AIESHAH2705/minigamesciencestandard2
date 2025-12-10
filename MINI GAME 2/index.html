@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Science Mini-Games — Year 2 | NEON</title>
+    <style>
+        /* 🖤 Black Neon White Theme Variables */
+        :root {
+            --color-bg-dark: #111111;
+            /* Deep black background */
+            --color-card-dark: #1b1b1b;
+            /* Slightly lighter black for cards */
+            --color-text-light: #ffffff;
+            /* Pure white for primary text */
+            --color-text-muted: #aaaaaa;
+            /* Light grey for descriptions */
+
+            /* Neon Accent Colors (use different colors for visual separation) */
+            --neon-blue: #00ffff;
+            /* Cyan/Aqua */
+            --neon-pink: #ff00ff;
+            /* Magenta */
+            --neon-green: #00ff80;
+            /* Bright Green */
+            --neon-yellow: #fff000;
+            /* Electric Yellow */
+
+            --glow-shadow-lg: 0 0 12px rgba(0, 255, 255, 0.6);
+            /* Large desktop glow */
+            --glow-shadow-sm: 0 0 6px rgba(0, 255, 255, 0.4);
+            /* Small mobile glow */
+            --font-stack: 'Consolas', 'Courier New', monospace;
+            /* Tech/Code font */
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-stack);
+            background-color: var(--color-bg-dark);
+            color: var(--color-text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            padding: 60px 20px 40px;
+            text-align: center;
+            background-color: var(--color-bg-dark);
+        }
+
+        h1 {
+            margin: 0;
+            /* Use clamp for fluid sizing: Min 28px, Max 38px */
+            font-size: clamp(28px, 6vw, 38px); 
+            color: var(--neon-blue);
+            text-shadow: var(--glow-shadow-lg);
+            letter-spacing: 2px;
+        }
+
+        header p {
+            margin-top: 10px;
+            font-size: 16px;
+            color: var(--color-text-muted);
+        }
+
+        .wrap {
+            max-width: 1000px;
+            margin: 0 auto 40px;
+            padding: 16px;
+        }
+
+        .grid {
+            display: grid;
+            /* Flexible grid: min 280px, max 1fr */
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--color-card-dark);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            text-align: left;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Ensure the entire card is clickable visually by making it the hover target */
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            color: var(--neon-green);
+            text-shadow: 0 0 5px rgba(0, 255, 128, 0.5);
+            font-weight: normal;
+        }
+
+        .card p {
+            margin: 0 0 15px;
+            font-size: 15px;
+            color: var(--color-text-muted);
+        }
+
+        .btn-wrapper {
+            margin-top: auto; /* Push button to the bottom if cards have different heights */
+        }
+        
+        .btn {
+            display: inline-block;
+            background: transparent;
+            color: var(--neon-yellow);
+            padding: 12px 24px; /* Slightly larger touch area */
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border: 2px solid var(--neon-yellow);
+            box-shadow: 0 0 10px var(--neon-yellow);
+            transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+            min-width: 150px; /* Ensure a decent minimum width for tapping */
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--neon-yellow);
+            color: var(--color-bg-dark);
+            box-shadow: 0 0 20px var(--neon-yellow);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--color-text-muted);
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* ------------------ MEDIA QUERIES ------------------ */
+
+        /* Optimization for Tablets (Portrait) and large Phones */
+        @media(max-width: 768px) {
+            .grid {
+                /* Allow 2 columns down to 600px, but with slightly smaller min width */
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+                gap: 15px;
+            }
+        }
+
+        /* Optimization for Phones (max-width 600px) */
+        @media(max-width: 600px) {
+            header {
+                padding: 40px 15px 25px;
+            }
+            
+            h1 {
+                text-shadow: var(--glow-shadow-sm); /* Reduce glow for mobile performance */
+            }
+
+            .grid {
+                /* Stack into a single column on small phones */
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            /* Make buttons full width on mobile for easy tapping */
+            .btn {
+                display: block;
+                width: 100%;
+                min-width: unset;
+                padding: 15px 24px; /* Increase touch target height */
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>⚡ YEAR 2 SCIENCE MINI-GAMES 💡</h1>
+        <p>Accessing Unit Files... **// BLACK NEON MODE ACTIVATED**</p>
+    </header>
+
+    <div class="wrap">
+        <div class="grid">
+            <div class="card">
+                <h3>Unit 1 — Scientific Skills</h3>
+                <p>Observe & Match objects — practice keen observation skills.</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#ff00ff;" href="game1.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 2 — Science Room Rules</h3>
+                <p>Follow rules quiz — choose the safe and correct action.</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#00ffff;" href="game2.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 3 — Humans</h3>
+                <p>Body parts drag-to-label game. Locate all the main parts! 
+
+[Image of the human body with labels]
+</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#fff000;" href="game3.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 4 — Animals</h3>
+                <p>Animal sounds: listen closely and pick the right creature.</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#ff9900;" href="game4.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 5 — Plants</h3>
+                <p>Plant life cycle ordering game. Watch it grow! 
+
+[Image of a plant life cycle]
+</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#00ff80;" href="game5.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 6 — Light & Dark</h3>
+                <p>Shadow matching — guess the object from its shadow.</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#ff00ff;" href="game6.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 7 — Electricity</h3>
+                <p>Make a simple circuit: connect components to light a bulb. 
+
+[Image of a simple electric circuit diagram]
+</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#00ffff;" href="game7.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 8 — Mixture</h3>
+                <p>Sort items: soluble vs insoluble in a quick-fire round.</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#fff000;" href="game8.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 9 — Earth</h3>
+                <p>Water cycle spinner — land, evap, condense, precipitate. 
+
+[Image of the water cycle]
+</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#ff9900;" href="game9.html">START >></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Unit 10 — Technology</h3>
+                <p>Build a robot puzzle — assemble pieces in the correct order.</p>
+                <div class="btn-wrapper">
+                    <a class="btn" style="--neon-yellow:#00ff80;" href="game10.html">START >></a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>[PROCESSING... ] Made for Year 2 — System status: Nominal.</footer>
+</body>
+
+</html>

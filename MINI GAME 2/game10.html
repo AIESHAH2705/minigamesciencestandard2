@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 10 — Advanced Neon Robot Puzzle (Responsive)</title>
+<style>
+    /* ----------------------- 1. NEON VARIABLES & BASE ----------------------- */
+    :root{
+        --bg: #110022; 
+        --accent: #ff00ff; 
+        --correct: #00ff00; 
+        --error: #ff3333; 
+        --dark-text: #e0ccff; 
+        --panel-bg: #220044;
+        --border-color: #660066;
+        /* Define base sizes for responsiveness */
+        --piece-size: 120px;
+    }
+    body{
+        margin:0;
+        font-family: Arial, sans-serif; 
+        background:var(--bg);
+        color:var(--dark-text);
+        min-height: 100vh;
+        padding-bottom: 20px; /* Space for fixed elements on mobile */
+    }
+    header{
+        padding:20px 10px;
+        text-align:center; 
+        border-bottom: 2px solid var(--accent); 
+        box-shadow: 0 0 10px var(--accent);
+    }
+    h1{
+        margin:0;
+        color:var(--accent);
+        text-shadow: 0 0 10px var(--accent);
+        font-size: clamp(1.5em, 5vw, 2.5em);
+    }
+    p {
+        font-size: clamp(0.9em, 2vw, 1em);
+        color: #aa88cc;
+    }
+    .wrap{
+        max-width:900px;
+        margin:20px auto;
+        padding:12px;
+        width: 95%; 
+    }
+    h3 {
+        color: var(--correct);
+        text-shadow: 0 0 5px var(--correct);
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    /* ----------------------- 2. FLEXIBLE LAYOUT (DESKTOP/TABLET) ----------------------- */
+    .layout{
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap; 
+    }
+    .palette,.canvas{
+        background:var(--panel-bg);
+        padding:18px;
+        border-radius:15px;
+        border: 3px solid var(--border-color);
+        box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);
+        min-height: 300px; 
+    }
+    .palette{
+        flex:1;
+        min-width:200px;
+    }
+    .canvas{
+        flex:2;
+        min-width:300px;
+        display:grid;
+        grid-template-columns:repeat(2,1fr);
+        gap:10px;
+        align-items:center;
+        justify-items:center;
+        position: relative; 
+    }
+
+    /* ----------------------- 3. PIECES & SLOTS ----------------------- */
+    .piece{
+        padding:8px;
+        border-radius:8px;
+        border:2px dashed var(--accent);
+        width: var(--piece-size); 
+        text-align:center;
+        cursor:grab;
+        background: #330066;
+        font-weight: 700;
+        user-select: none;
+        margin-bottom: 10px;
+    }
+    .slot{
+        width: var(--piece-size);
+        height: var(--piece-size);
+        border:2px dashed #aa88cc;
+        border-radius:10px;
+        display:flex;
+        flex-direction: column;
+        align-items:center;
+        justify-content:center;
+        color: #aa88cc;
+        font-size: 0.9em;
+        transition: border-color 0.2s;
+        text-align: center;
+    }
+
+    /* ----------------------- 4. UI ELEMENTS ----------------------- */
+    .btn{
+        padding:10px 15px;
+        border-radius:8px;
+        background:var(--accent);
+        color:var(--bg);
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        text-shadow: 0 0 5px var(--bg);
+        transition: background 0.2s, box-shadow 0.2s;
+        margin: 5px; 
+        display: inline-block; /* Default for desktop */
+    }
+    .score-area {
+        margin-top:8px; 
+        font-weight: 700; 
+        color: var(--dark-text); 
+    }
+
+    /* ----------------------- 5. FINAL ROBOT ----------------------- */
+    #final-robot {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(17, 0, 34, 0.95); 
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        border-radius: 15px;
+        z-index: 50;
+        padding: 20px;
+    }
+    #robot-image {
+        width: clamp(150px, 80%, 300px);
+        height: clamp(150px, 80%, 300px);
+        background-color: var(--dark-text);
+        border: 4px solid var(--correct);
+        border-radius: 10px;
+        box-shadow: 0 0 20px var(--correct);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* Placeholder pattern (REPLACE WITH IMAGE URL) */
+        background-image: repeating-linear-gradient(45deg, #1f003f, #1f003f 10px, #330066 10px, #330066 20px);
+        background-size: cover;
+    }
+    #robot-visual {
+        font-size: 80px; 
+        color: var(--correct);
+        text-shadow: 0 0 20px var(--correct);
+        animation: pulse-glow 1.5s infinite alternate;
+    }
+    @keyframes pulse-glow {
+        from { transform: scale(1); opacity: 0.8; }
+        to { transform: scale(1.05); opacity: 1; }
+    }
+    #success-message {
+        font-size: 1.5em;
+        color: var(--correct);
+        text-shadow: 0 0 8px var(--correct);
+    }
+
+    /* ----------------------- 6. MEDIA QUERIES (MOBILE OPTIMIZATION) ----------------------- */
+    @media (max-width: 650px) {
+        /* Stack the Palette and Canvas vertically */
+        .layout {
+            flex-direction: column; 
+        }
+        /* Reduce component size for smaller screens */
+        :root {
+            --piece-size: 100px;
+        }
+        .canvas {
+            /* Keep 2 columns for slots, but tighter layout */
+            grid-template-columns: repeat(2, 1fr);
+            min-height: 250px;
+        }
+        .palette {
+            min-height: auto; /* Allow palette to shrink vertically */
+        }
+
+        /* Make buttons full width for easy tapping */
+        .btn {
+            display: block;
+            width: calc(100% - 10px);
+            margin: 5px auto;
+        }
+        .score-area {
+            text-align: center;
+            margin-top: 15px;
+        }
+    }
+</style>
+</head>
+<body>
+<header>
+    <h1>🤖 Unit 10: NEON ROBOT ASSEMBLY</h1>
+    <p>Match the component's **Technical Name** to the correct **Slot Location** to build the robot.</p>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <div class="palette">
+      <h3>COMPONENT PALETTE</h3>
+      <div id="parts"></div>
+    </div>
+
+    <div class="canvas">
+      <div class="slot" data-slot="head" id="s-head">HEAD SLOT</div>
+      <div class="slot" data-slot="body" id="s-body">TORSO SLOT</div>
+      <div class="slot" data-slot="left" id="s-left">LEFT MANIPULATOR</div>
+      <div class="slot" data-slot="right" id="s-right">RIGHT MANIPULATOR</div>
+        
+        <div id="final-robot">
+            <div id="robot-image">
+                <div id="robot-visual">
+                    🦾🤖🔷
+                </div>
+            </div>
+            <div id="success-message">
+                ASSEMBLY COMPLETE!
+            </div>
+        </div>
+    </div>
+  </div>
+  <div style="margin-top:20px; text-align: center;">
+    <button id="check" class="btn">RUN DIAGNOSTIC CHECK</button>
+    <a class="btn" href="index.html" style="background:#666;">Back to Index</a>
+    <div class="score-area">SCORE: <span id="score">0</span></div>
+  </div>
+</div>
+
+<script>
+function beep(f,d=0.12){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.start();o.frequency.value=f;g.gain.value=0.14;g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+d);setTimeout(()=>{o.stop();a.close()},d*1000+50)}catch(e){}}
+
+const partsData = [
+  {id:'head',label:'🧠 OPTIC SENSOR ARRAY', color: '#ffcc00'}, 
+  {id:'body',label:'🔋 POWER CORE HOUSING', color: '#00ccff'}, 
+  {id:'left',label:'🔗 ACTUATOR ARM A', color: '#ff66ff'}, 
+  {id:'right',label:'🔗 ACTUATOR ARM B', color: '#ff66ff'} 
+];
+
+let score = parseInt(localStorage.getItem('u10_score')||0);
+document.getElementById('score').textContent = score;
+
+// Helper function to reset all slots to their default empty state
+function resetSlots() {
+    document.querySelectorAll('.slot').forEach(s => {
+        // Determine original text based on data-slot
+        let originalText;
+        switch(s.dataset.slot) {
+            case 'head': originalText = 'HEAD SLOT'; break;
+            case 'body': originalText = 'TORSO SLOT'; break;
+            case 'left': originalText = 'LEFT MANIPULATOR'; break;
+            case 'right': originalText = 'RIGHT MANIPULATOR'; break;
+            default: originalText = 'SLOT';
+        }
+
+        if (s.dataset.part) {
+            delete s.dataset.part;
+        }
+
+        s.innerHTML = originalText;
+        // Clear piece-specific styling and revert to default slot look
+        s.style.cssText = ''; 
+        s.style.border = '2px dashed #aa88cc';
+        s.style.color = '#aa88cc';
+        s.style.justifyContent = 'center';
+        s.style.textAlign = 'center';
+    });
+}
+
+function buildParts(){
+    // Function to populate the palette with draggable parts
+    const el = document.getElementById('parts'); el.innerHTML='';
+    partsData.slice().sort(()=>Math.random()-0.5).forEach(p=>{
+        const d = document.createElement('div'); 
+        d.className='piece'; 
+        d.draggable=true; 
+        d.id='p-'+p.id; 
+        d.textContent = p.label;
+        
+        // Apply neon colors to pieces
+        d.style.borderColor = p.color;
+        d.style.color = p.color;
+        d.style.textShadow = `0 0 5px ${p.color}`;
+        d.style.boxShadow = `0 0 8px ${p.color}40`;
+
+        d.addEventListener('dragstart', e=>e.dataTransfer.setData('text/plain', p.id));
+        el.appendChild(d);
+    });
+    document.getElementById('final-robot').style.display = 'none'; // Ensure robot is hidden
+}
+
+// Setup Drag and Drop functionality
+document.querySelectorAll('.slot').forEach(s=>{
+  s.addEventListener('dragover', e=>e.preventDefault());
+  s.addEventListener('drop', e=>{
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text/plain');
+    const elem = document.getElementById('p-'+id);
+    if(!elem) return;
+
+    // 1. If slot already has a part, return the old part to the palette
+    if (e.currentTarget.dataset.part) {
+        const oldPartId = e.currentTarget.dataset.part;
+        const oldData = partsData.find(p => p.id === oldPartId);
+        
+        const oldPart = document.createElement('div');
+        oldPart.className = 'piece';
+        oldPart.draggable = true;
+        oldPart.id = 'p-' + oldPartId;
+        oldPart.textContent = oldData.label;
+
+        // Re-apply neon colors
+        oldPart.style.borderColor = oldData.color;
+        oldPart.style.color = oldData.color;
+        oldPart.style.textShadow = `0 0 5px ${oldData.color}`;
+        oldPart.style.boxShadow = `0 0 8px ${oldData.color}40`;
+        
+        oldPart.addEventListener('dragstart', ev => ev.dataTransfer.setData('text/plain', oldPartId));
+        document.getElementById('parts').appendChild(oldPart);
+    }
+
+    // 2. Place the new piece in the slot
+    const partData = partsData.find(p => p.id === id);
+    e.currentTarget.innerHTML = elem.textContent;
+    e.currentTarget.style.color = partData.color;
+    e.currentTarget.style.textShadow = `0 0 5px ${partData.color}`;
+    e.currentTarget.style.borderColor = partData.color;
+    e.currentTarget.style.boxShadow = `0 0 8px ${partData.color}40`;
+    e.currentTarget.style.borderStyle = 'solid'; 
+    e.currentTarget.dataset.part = id;
+    elem.remove();
+  });
+});
+
+// Setup Check Robot functionality
+document.getElementById('check').addEventListener('click', ()=>{
+  const slots = ['head','body','left','right'];
+  let good = 0;
+  slots.forEach(s=>{
+    const el = document.getElementById('s-'+s);
+    if(el.dataset.part===s) good++;
+  });
+  
+  if(good===4){ 
+    // SUCCESS
+    beep(1200,0.12); 
+    score += 12; 
+    localStorage.setItem('u10_score',score); 
+    document.getElementById('score').textContent = score; 
+
+    // Show the built robot visualization
+    document.getElementById('final-robot').style.display = 'flex'; 
+
+    // Reset the slots and rebuild parts for the next round after delay
+    setTimeout(() => {
+        resetSlots();
+        buildParts();
+    }, 3000); 
+    
+  } else { 
+    // FAILURE: Restart the puzzle immediately
+    beep(220,0.12); 
+    score = Math.max(0,score-3); 
+    localStorage.setItem('u10_score',score); 
+    document.getElementById('score').textContent = score; 
+
+    document.getElementById('final-robot').style.display = 'none';
+
+    // 1. Return all placed pieces to the palette
+    document.querySelectorAll('.slot').forEach(s => {
+        if (s.dataset.part) {
+            const partId = s.dataset.part;
+            const data = partsData.find(p => p.id === partId);
+            
+            const piece = document.createElement('div');
+            piece.className = 'piece';
+            piece.draggable = true;
+            piece.id = 'p-' + partId;
+            piece.textContent = data.label;
+
+            // Re-apply neon colors
+            piece.style.borderColor = data.color;
+            piece.style.color = data.color;
+            piece.style.textShadow = `0 0 5px ${data.color}`;
+            piece.style.boxShadow = `0 0 8px ${data.color}40`;
+            
+            piece.addEventListener('dragstart', ev => ev.dataTransfer.setData('text/plain', partId));
+            document.getElementById('parts').appendChild(piece);
+        }
+    });
+
+    // 2. Reset all slots to empty state
+    resetSlots();
+    
+    alert(`DIAGNOSTIC FAILED. The system is rebooting. Try again! (-3 Points)`); 
+  }
+});
+
+// Initial setup call
+buildParts();
+</script>
+</body>
+</html>

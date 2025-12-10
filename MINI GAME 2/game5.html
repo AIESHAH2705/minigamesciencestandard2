@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Unit 5 — Photosynthesis & Growth Protocol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ----------------------- BASE STYLES ----------------------- */
+        :root {
+            --bg: #141414; /* Darker background */
+            --card: #222;
+            --text: #e6ffe6;
+            --accent: #39ff14; /* Neon Green */
+            --secondary: #00eaff; /* Neon Blue */
+            --error: #ff3333; /* Neon Red */
+            --glow-green: 0 0 10px rgba(57, 255, 20, 0.6);
+            --glow-blue: 0 0 10px rgba(0, 234, 255, 0.6);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            position: relative; /* Added to anchor the absolute button */
+        }
+
+        header {
+            padding: 20px 14px;
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--accent);
+            text-shadow: var(--glow-green);
+            font-size: clamp(20px, 4vw, 32px);
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--text);
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        /* ----------------------- NEW FLOATING BUTTON STYLE ----------------------- */
+        .back-btn-float {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #555;
+            color: var(--text);
+            font-size: 0.9em;
+            text-decoration: none;
+            border: 2px solid #888;
+            transition: 0.2s;
+            z-index: 10; /* Ensure it's above other elements */
+        }
+        
+        .back-btn-float:hover {
+            background: #777;
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+        /* ----------------------------------------------------------------------- */
+
+        .wrap {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 12px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+        }
+
+        /* ----------------------- DRAGGABLE PIECES ----------------------- */
+        #inputPool {
+            padding: 15px;
+            border: 2px dashed var(--secondary);
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: rgba(0, 234, 255, 0.05);
+        }
+
+        .piece {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid var(--secondary);
+            background: #333;
+            cursor: grab;
+            width: 150px;
+            text-align: center;
+            box-shadow: 0 0 5px rgba(0, 234, 255, 0.3);
+            transition: 0.1s;
+        }
+
+        .piece:active {
+            box-shadow: var(--glow-blue);
+        }
+
+        /* ----------------------- TARGET ZONES ----------------------- */
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        /* Main sorting column */
+        .stage-column {
+            padding: 15px;
+            border-radius: 10px;
+            background: #333;
+            border: 1px solid var(--accent);
+        }
+        
+        .stage-column h2 {
+            margin-top: 0;
+            color: var(--accent);
+            text-shadow: var(--glow-green);
+            font-size: 1.2em;
+            border-bottom: 1px dashed var(--accent);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        
+        /* Drop Target Styles */
+        .drop-target {
+            min-height: 80px;
+            border: 2px dashed #666;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: #444;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            color: var(--muted);
+            transition: border-color 0.2s;
+        }
+        
+        .drop-target.hover {
+            border-color: var(--neon-yellow);
+            background: #555;
+            box-shadow: 0 0 8px var(--neon-yellow);
+        }
+
+        .placed-piece {
+            /* Style for the piece once dropped into a target */
+            width: 90%;
+            padding: 8px;
+            margin: 5px 0;
+            border-color: var(--accent);
+            background: rgba(57, 255, 20, 0.1);
+            cursor: default;
+            box-shadow: none;
+            opacity: 1;
+        }
+
+        /* ----------------------- FEEDBACK & CONTROLS ----------------------- */
+        .feedback {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .feedback.success {
+            background: rgba(57, 255, 20, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+        
+        .feedback.error {
+            background: rgba(255, 51, 51, 0.2);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #111;
+            font-weight: bold;
+            border: 2px solid var(--accent);
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 0 5px;
+        }
+
+        .btn:hover {
+            background: #fff;
+            box-shadow: var(--glow-green);
+        }
+
+        .score {
+            font-weight: bold;
+            color: var(--accent);
+            text-shadow: var(--glow-green);
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 700px) {
+            .stage-grid {
+                grid-template-columns: 1fr;
+            }
+            .stage-column {
+                margin-bottom: 15px;
+            }
+            .back-btn-float {
+                top: 10px;
+                left: 10px;
+                font-size: 0.8em;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🔬 Unit 5: PHOTOSYNTHESIS & GROWTH PROTOCOL</h1>
+        <p>Match the Plant Life Stage to its Primary Resource Input and place them in the correct sequence.</p>
+    </header>
+    
+    <a href="index.html" class="back-btn-float">← Back to Index</a>
+
+    <div class="wrap">
+        <div class="card">
+            
+            <h3>Available Components (Drag to Targets)</h3>
+            <div id="inputPool"></div>
+
+            <div class="stage-grid">
+                
+                <div class="stage-column">
+                    <h2>1. LIFE STAGE</h2>
+                    <div id="target-stage-1" class="drop-target" data-required="seed">1. Seed/Dormancy</div>
+                    <div id="target-stage-2" class="drop-target" data-required="sprout">2. Germination/Sprout</div>
+                    <div id="target-stage-3" class="drop-target" data-required="seedling">3. Vegetative Growth</div>
+                    <div id="target-stage-4" class="drop-target" data-required="flower">4. Flowering</div>
+                    <div id="target-stage-5" class="drop-target" data-required="adult">5. Reproduction/Fruiting</div>
+                </div>
+
+                <div class="stage-column">
+                    <h2>2. PRIMARY RESOURCE INPUT</h2>
+                    <div id="target-resource-1" class="drop-target" data-required="water">Match Stage 1: Water + Warmth</div>
+                    <div id="target-resource-2" class="drop-target" data-required="water">Match Stage 2: Water + Energy</div>
+                    <div id="target-resource-3" class="drop-target" data-required="light">Match Stage 3: Light + CO2</div>
+                    <div id="target-resource-4" class="drop-target" data-required="pollinators">Match Stage 4: Pollinators</div>
+                    <div id="target-resource-5" class="drop-target" data-required="nutrients">Match Stage 5: Nutrients/Energy</div>
+                </div>
+                
+                <div class="stage-column">
+                    <h2>3. PROTOCOL STATUS</h2>
+                    <div id="scoreArea" style="min-height: 200px; padding: 10px;">
+                        Current Threat Level: <span id="score" class="score">0</span>
+                    </div>
+
+                    <div style="margin-top:20px; text-align:center;">
+                        <button id="check" class="btn">RUN DIAGNOSTICS</button>
+                        <div id="feedback" class="feedback">Awaiting Input...</div>
+                        <button id="reset" class="btn" style="background:var(--error); border-color:var(--error);">RESET PROTOCOL</button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // ----------------------- AUDIO UTILITY -----------------------
+        function beep(f, d = 0.12) {
+            try {
+                const a = new (window.AudioContext || window.webkitAudioContext)();
+                const o = a.createOscillator();
+                const g = a.createGain();
+                o.connect(g);
+                g.connect(a.destination);
+                o.start();
+                o.frequency.value = f;
+                g.gain.value = 0.14;
+                g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d);
+                setTimeout(() => { o.stop(); a.close() }, d * 1000 + 50)
+            } catch (e) {
+                console.log("Audio Error:", e.message);
+            }
+        }
+
+        // ----------------------- GAME DATA -----------------------
+        const stagePieces = [
+            { id: 'seed', label: 'Dormant Seed', emoji: '🌰', type: 'stage' },
+            { id: 'sprout', label: 'Emerging Sprout', emoji: '🌱', type: 'stage' },
+            { id: 'seedling', label: 'Photosynthesizing Seedling', emoji: '🪴', type: 'stage' },
+            { id: 'flower', label: 'Flowering & Mating', emoji: '🌸', type: 'stage' },
+            { id: 'adult', label: 'Mature Plant/Fruiting', emoji: '🍎', type: 'stage' }
+        ];
+
+        const resourcePieces = [
+            { id: 'water', label: '💧 Water/Moisture', emoji: '💧', type: 'resource' },
+            { id: 'light', label: '☀️ Light/CO2', emoji: '💡', type: 'resource' },
+            { id: 'pollinators', label: '🦋 Pollinators/Wind', emoji: '🐝', type: 'resource' },
+            { id: 'nutrients', label: '🧪 Soil Nutrients', emoji: '🧪', type: 'resource' },
+        ];
+        
+        // Ensure every resource piece is available to match the requirements.
+        // We will duplicate 'water' since it's needed twice.
+        const allPieces = [
+            ...stagePieces,
+            ...resourcePieces,
+            { id: 'water_dup', label: '💧 Water/Moisture (2)', emoji: '💧', type: 'resource', baseId: 'water' }
+        ];
+
+        // ----------------------- DOM ELEMENTS & STATE -----------------------
+        let score = parseInt(localStorage.getItem('u5_score') || 0);
+        const scoreEl = document.getElementById('score');
+        const inputPoolEl = document.getElementById('inputPool');
+        const checkBtn = document.getElementById('check');
+        const resetBtn = document.getElementById('reset');
+        const feedbackEl = document.getElementById('feedback');
+        
+        scoreEl.textContent = score;
+
+        // ----------------------- DRAG & DROP LOGIC -----------------------
+
+        function handleDragStart(e) {
+            // Data format: PIECE_ID|PIECE_TYPE
+            e.dataTransfer.setData('text/plain', e.target.dataset.id + '|' + e.target.dataset.type);
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            if (e.target.classList.contains('drop-target')) {
+                e.target.classList.add('hover');
+            }
+        }
+
+        function handleDragLeave(e) {
+            if (e.target.classList.contains('drop-target')) {
+                e.target.classList.remove('hover');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('hover');
+            
+            const target = e.target.closest('.drop-target');
+            if (!target) return;
+            
+            // Check if target is already occupied
+            if (target.querySelector('.placed-piece')) return;
+
+            const data = e.dataTransfer.getData('text/plain').split('|');
+            const draggedId = data[0];
+            const draggedType = data[1];
+            
+            // Find the original element in the pool
+            const draggedEl = document.querySelector(`.piece[data-id="${draggedId}"]`);
+            if (!draggedEl) return;
+            
+            // Move the piece to the target
+            draggedEl.classList.remove('piece', 'dragging');
+            draggedEl.classList.add('placed-piece');
+            draggedEl.draggable = false;
+            draggedEl.style.width = '100%'; // Full width inside target
+            
+            // Remove previous content/placeholder
+            target.innerHTML = ''; 
+            target.appendChild(draggedEl);
+        }
+
+        function buildInputPool() {
+            inputPoolEl.innerHTML = '';
+            
+            // Randomly shuffle all available pieces
+            const shuffledPieces = allPieces.slice().sort(() => Math.random() - 0.5);
+
+            shuffledPieces.forEach(p => {
+                const d = document.createElement('div');
+                d.className = 'piece';
+                d.draggable = true;
+                d.dataset.id = p.id;
+                d.dataset.type = p.type;
+                d.dataset.baseId = p.baseId || p.id; // Used for checking duplicate resources
+                d.innerHTML = `<div style="font-size:30px">${p.emoji}</div><div>${p.label}</div>`;
+                
+                d.addEventListener('dragstart', handleDragStart);
+                inputPoolEl.appendChild(d);
+            });
+            
+            // Add global drop handlers to the card area
+            const allTargets = document.querySelectorAll('.drop-target');
+            allTargets.forEach(target => {
+                target.addEventListener('dragover', handleDragOver);
+                target.addEventListener('dragleave', handleDragLeave);
+                target.addEventListener('drop', handleDrop);
+            });
+        }
+
+        // ----------------------- CHECK LOGIC -----------------------
+        function runDiagnostics() {
+            let correctMatches = 0;
+            const totalChecks = 10;
+            const requiredOrder = ['seed', 'sprout', 'seedling', 'flower', 'adult'];
+            let currentOrder = [];
+
+            // 1. Check Sequence (Life Stage Column)
+            for (let i = 1; i <= 5; i++) {
+                const stageTarget = document.getElementById(`target-stage-${i}`);
+                const placedPiece = stageTarget.querySelector('.placed-piece');
+                
+                if (placedPiece) {
+                    currentOrder.push(placedPiece.dataset.baseId);
+                    
+                    // Sequence Check
+                    if (placedPiece.dataset.baseId === requiredOrder[i - 1]) {
+                        correctMatches += 1; // 5 points possible for sequence
+                        stageTarget.style.borderColor = 'var(--accent)';
+                    } else {
+                        stageTarget.style.borderColor = 'var(--error)';
+                    }
+                } else {
+                    currentOrder.push(null);
+                    stageTarget.style.borderColor = 'var(--error)';
+                }
+            }
+            
+            // 2. Check Resource Matches (Resource Column)
+            for (let i = 1; i <= 5; i++) {
+                const resourceTarget = document.getElementById(`target-resource-${i}`);
+                const placedPiece = resourceTarget.querySelector('.placed-piece');
+                const requiredResource = resourceTarget.dataset.required;
+                
+                if (placedPiece && placedPiece.dataset.baseId === requiredResource) {
+                    correctMatches += 1; // 5 points possible for matching
+                    resourceTarget.style.borderColor = 'var(--accent)';
+                } else {
+                    resourceTarget.style.borderColor = 'var(--error)';
+                }
+            }
+
+            // 3. Score Update
+            if (correctMatches === totalChecks) {
+                beep(1200, 0.15);
+                score += 20; // High reward for perfect score
+                feedbackEl.className = 'feedback success';
+                feedbackEl.innerHTML = '🧬 **PROTOCOL COMPLETE!** Perfect sequence and resource allocation detected.';
+            } else {
+                beep(220, 0.15);
+                score = Math.max(0, score - 5); // Higher penalty for complexity
+                feedbackEl.className = 'feedback error';
+                feedbackEl.innerHTML = `⚠️ **DIAGNOSTIC FAILURE!** Only **${correctMatches}/${totalChecks}** items matched or sequenced correctly. Check the red borders.`;
+            }
+
+            localStorage.setItem('u5_score', score);
+            scoreEl.textContent = score;
+        }
+
+        // ----------------------- INITIALIZATION -----------------------
+        
+        function resetProtocol() {
+            // Resets all drop targets to placeholder state
+            document.querySelectorAll('.drop-target').forEach(target => {
+                const requiredText = target.dataset.required.charAt(0).toUpperCase() + target.dataset.required.slice(1);
+                const isStage = target.closest('.stage-column').querySelector('h2').textContent.includes('LIFE STAGE');
+                
+                let placeholderText;
+                if(isStage) {
+                    placeholderText = `Drag Stage ${target.id.slice(-1)} here`;
+                } else {
+                    // Extract the required resource from the data-required attribute
+                    const resourceName = target.dataset.required.charAt(0).toUpperCase() + target.dataset.required.slice(1);
+                    placeholderText = `Match Stage ${target.id.slice(-1)}: ${resourceName}`;
+                }
+                
+                target.innerHTML = placeholderText;
+                target.style.borderColor = '#666'; // Reset color
+            });
+            
+            // Rebuild the pool with all pieces
+            buildInputPool();
+            feedbackEl.className = 'feedback';
+            feedbackEl.innerHTML = 'Awaiting Input...';
+        }
+        
+        checkBtn.addEventListener('click', runDiagnostics);
+        resetBtn.addEventListener('click', resetProtocol);
+
+        // Initial build
+        buildInputPool();
+    </script>
+</body>
+</html>

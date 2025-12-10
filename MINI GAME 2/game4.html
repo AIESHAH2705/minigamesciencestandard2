@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Unit 4B — Extreme Match | NEON THREAT PROTOCOL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ----------------------------------- */
+        /* NEON VARIABLES & BASE STYLES */
+        /* ----------------------------------- */
+        :root {
+            --bg: #030303;
+            --card: #181818;
+            --text: #ffffff;
+            --muted: #888888;
+            --neon-blue: #00eaff;
+            --neon-pink: #ff00c3;
+            --neon-green: #39ff14;
+            --neon-yellow: #ffe500;
+            --neon-red: #ff3333;
+            --glow-blue: 0 0 12px rgba(0, 234, 255, 0.8);
+            --glow-green: 0 0 10px rgba(57, 255, 20, 0.7);
+            --glow-red: 0 0 10px rgba(255, 51, 51, 0.7);
+            --font-display: 'Orbitron', sans-serif;
+            --font-code: 'Roboto Mono', 'Consolas', monospace;
+            --border-radius-base: 10px;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-code);
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        /* ----------------------------------- */
+        /* HEADER & LAYOUT */
+        /* ----------------------------------- */
+        header {
+            padding: 25px 10px;
+            border-bottom: 3px solid var(--neon-blue);
+            background: rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(22px, 5vw, 36px);
+            color: var(--neon-blue);
+            text-shadow: var(--glow-blue);
+            font-family: var(--font-display);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        header p {
+            color: var(--muted);
+            margin: 5px 0 0;
+            font-size: 0.9em;
+        }
+
+        .wrap {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 25px 20px;
+            border-radius: var(--border-radius-base);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ----------------------------------- */
+        /* TIMER & STATUS DISPLAYS */
+        /* ----------------------------------- */
+        .status-grid {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            margin-bottom: 25px;
+            font-family: var(--font-display);
+            font-size: 1.1em;
+        }
+
+        .status-item {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--muted);
+            text-shadow: 0 0 3px var(--muted);
+        }
+
+        .status-item span {
+            display: block;
+            font-size: 1.8em;
+            margin-top: 5px;
+            font-weight: 700;
+        }
+
+        #timerDisplay {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            text-shadow: var(--glow-green);
+        }
+
+        #timerDisplay.critical {
+            color: var(--neon-red);
+            border-color: var(--neon-red);
+            text-shadow: var(--glow-red);
+            animation: pulse 0.8s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                opacity: 0.6;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        #threatLevelDisplay {
+            color: var(--neon-yellow);
+            border-color: var(--neon-yellow);
+            text-shadow: 0 0 5px var(--neon-yellow);
+        }
+
+        /* ----------------------------------- */
+        /* GAME CONTENT */
+        /* ----------------------------------- */
+        .animal-display {
+            font-size: clamp(60px, 15vw, 100px);
+            margin: 15px 0 30px;
+            filter: drop-shadow(0 0 8px var(--neon-blue));
+            line-height: 1;
+        }
+
+        .sounds {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Using button tag */
+        .sound-btn {
+            padding: 18px 10px;
+            background: #252525;
+            border: 2px solid var(--muted);
+            border-radius: 8px;
+            cursor: pointer; /* Ensure clear visual cue for clicking */
+            transition: 0.2s;
+            color: var(--text);
+            font-weight: bold;
+            font-size: 1.1em;
+            text-transform: uppercase;
+        }
+
+        .sound-btn:hover:not([disabled]) {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 12px var(--neon-pink);
+            background: rgba(255, 0, 195, 0.15);
+        }
+        
+        /* Disabled state for visual clarity when inactive */
+        .sound-btn[disabled] {
+            cursor: default;
+            opacity: 0.6;
+            filter: grayscale(100%);
+            pointer-events: none; /* Safety */
+        }
+
+        /* ----------------------------------- */
+        /* FEEDBACK STYLES */
+        /* ----------------------------------- */
+        .correct {
+            border-color: var(--neon-green) !important;
+            color: var(--neon-green) !important;
+            box-shadow: var(--glow-green) !important;
+            background: rgba(57, 255, 20, 0.2) !important;
+        }
+
+        .wrong {
+            border-color: var(--neon-red) !important;
+            color: var(--neon-red) !important;
+            box-shadow: var(--glow-red) !important;
+            background: rgba(255, 51, 51, 0.2) !important;
+            animation: shake .3s;
+        }
+        
+        .feedback-flash { /* Added for haptic feedback */
+            background: #fff !important;
+            box-shadow: 0 0 10px #fff !important;
+            animation: flash 0.1s ease-out;
+        }
+
+        @keyframes flash {
+            0% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) }
+            25% { transform: translateX(-6px) }
+            50% { transform: translateX(6px) }
+            75% { transform: translateX(-6px) }
+        }
+
+        /* ----------------------------------- */
+        /* CONTROLS (REMAINS THE SAME) */
+        /* ----------------------------------- */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid var(--neon-yellow);
+            color: var(--neon-yellow);
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+            font-family: var(--font-code);
+            text-transform: uppercase;
+        }
+
+        .btn:hover:not([disabled]) {
+            background: var(--neon-yellow);
+            color: var(--bg);
+            box-shadow: 0 0 14px var(--neon-yellow);
+        }
+
+        .btn.secondary {
+            border-color: var(--muted);
+            color: var(--muted);
+            flex: 0.5; /* Smaller button */
+        }
+        
+        .btn.secondary:hover:not([disabled]) {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            box-shadow: none;
+        }
+        
+        .btn[disabled] {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* ----------------------------------- */
+        /* MOBILE OPTIMIZATION (REMAINS THE SAME) */
+        /* ----------------------------------- */
+        @media (max-width: 500px) {
+            .status-grid {
+                font-size: 0.9em;
+            }
+            .status-item span {
+                font-size: 1.5em;
+            }
+            .sounds {
+                grid-template-columns: 1fr 1fr;
+            }
+            .controls {
+                flex-direction: column;
+            }
+            .btn.secondary {
+                flex: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🚨 NEON THREAT PROTOCOL // EXTREME MATCH</h1>
+        <p>// CLASSIFY ANIMAL SOUNDS UNDER PRESSURE //</p>
+    </header>
+
+    <div class="wrap">
+        <div class="card">
+
+            <div class="status-grid">
+                <div class="status-item" id="timerDisplay">
+                    TIME REMAINING:
+                    <span id="timerValue">10.0</span>
+                </div>
+                <div class="status-item" id="threatLevelDisplay">
+                    THREAT LEVEL:
+                    <span id="threatValue">ALPHA</span>
+                </div>
+            </div>
+
+            <div id="animalShow" class="animal-display"></div>
+            <div id="soundGrid" class="sounds"></div>
+
+            <div class="controls">
+                <button class="btn" id="nextRoundBtn" onclick="newRound()">INITIATE NEXT PROTOCOL</button>
+                <button class="btn secondary" onclick="window.location.href='index.html'">EXIT SYSTEM</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // -----------------------------------
+        // GAME DATA & STATE
+        // -----------------------------------
+        const animals = [
+            { id: "cow", emoji: "🐮", correct: "MOO", freq: 200, threat: "GAMA" },
+            { id: "dog", emoji: "🐶", correct: "WOOF", freq: 350, threat: "BETA" },
+            { id: "cat", emoji: "🐱", correct: "MEOW", freq: 470, threat: "BETA" },
+            { id: "sheep", emoji: "🐑", correct: "BAA", freq: 280, threat: "GAMA" },
+            { id: "lion", emoji: "🦁", correct: "ROAR", freq: 110, threat: "DELTA" },
+            { id: "duck", emoji: "🦆", correct: "QUACK", freq: 600, threat: "ALPHA" }
+        ];
+
+        const soundOptions = ["MOO", "WOOF", "MEOW", "BAA", "ROAR", "QUACK"];
+
+        let currentAnimal = null;
+        let correctAnswer = "";
+        let threatLevelScore = parseInt(localStorage.getItem("u4b_score") || 0);
+        let timer = null;
+        const TIME_LIMIT = 10; // seconds
+        let audioContext = null; // Stored Audio Context for reusability
+
+        // -----------------------------------
+        // DOM ELEMENTS
+        // -----------------------------------
+        const animalShow = document.getElementById("animalShow");
+        const soundGrid = document.getElementById("soundGrid");
+        const timerValueEl = document.getElementById("timerValue");
+        const timerDisplayEl = document.getElementById("timerDisplay");
+        const threatValueEl = document.getElementById("threatValue");
+        const nextRoundBtn = document.getElementById("nextRoundBtn");
+
+        // -----------------------------------
+        // AUDIO & UTILITIES
+        // -----------------------------------
+        function initAudio() {
+            // Functional Fix: Initializes AudioContext on first user interaction
+            if (!audioContext) {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.warn("AudioContext not supported or blocked.");
+                }
+            }
+        }
+
+        function playTone(f) {
+            if (!audioContext) return;
+            try {
+                const o = audioContext.createOscillator();
+                const g = audioContext.createGain();
+                o.type = "square";
+                o.connect(g);
+                g.connect(audioContext.destination);
+                o.frequency.value = f;
+                g.gain.value = 0.12;
+                g.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.5);
+                o.start();
+                setTimeout(() => { o.stop(); }, 520);
+            } catch (e) { /* Error playing tone */ }
+        }
+
+        function updateThreatDisplay(score) {
+            let level = "ERROR";
+            let color = "var(--neon-red)";
+
+            if (score <= 5) {
+                level = "INITIATE";
+                color = "var(--neon-red)";
+            } else if (score <= 25) {
+                level = "GAMA";
+                color = "var(--neon-pink)";
+            } else if (score <= 50) {
+                level = "BETA";
+                color = "var(--neon-yellow)";
+            } else {
+                level = "ALPHA";
+                color = "var(--neon-green)";
+            }
+            
+            threatValueEl.textContent = level.toUpperCase();
+            threatLevelDisplay.style.borderColor = color;
+            threatLevelDisplay.style.color = color;
+            threatLevelDisplay.style.textShadow = `0 0 5px ${color}`;
+
+            localStorage.setItem("u4b_score", threatLevelScore);
+        }
+
+        // -----------------------------------
+        // TIMER LOGIC
+        // -----------------------------------
+        function startTimer() {
+            let timeLeft = TIME_LIMIT;
+            timerValueEl.textContent = timeLeft.toFixed(1);
+            timerDisplayEl.classList.remove('critical');
+
+            if (timer) clearInterval(timer);
+
+            timer = setInterval(() => {
+                timeLeft -= 0.1;
+                timerValueEl.textContent = Math.max(0, timeLeft).toFixed(1);
+
+                if (timeLeft <= 3) {
+                    timerDisplayEl.classList.add('critical');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeOut();
+                }
+            }, 100);
+        }
+
+        function handleTimeOut() {
+            disableAll(true);
+            
+            threatLevelScore = Math.max(0, threatLevelScore - 3); 
+            updateThreatDisplay(threatLevelScore);
+            playTone(100); 
+
+            document.querySelectorAll(".sound-btn").forEach(b => {
+                if (b.textContent === correctAnswer) {
+                    b.classList.add("correct");
+                }
+            });
+
+            animalShow.textContent = "❌ PROTOCOL FAILED";
+            nextRoundBtn.textContent = "RE-INITIATE (3s)";
+            nextRoundBtn.disabled = true;
+            setTimeout(() => {
+                newRound();
+                nextRoundBtn.disabled = false;
+            }, 3000);
+        }
+
+        function stopTimer() {
+            if (timer) clearInterval(timer);
+            timerDisplayEl.classList.remove('critical');
+        }
+
+        // -----------------------------------
+        // GAME LOGIC
+        // -----------------------------------
+        function disableAll(disableState = true) {
+            document.querySelectorAll(".sound-btn").forEach(b => {
+                b.disabled = disableState;
+                if(disableState) {
+                    b.onclick = null; // Clear the listener when disabled
+                }
+            });
+        }
+
+        function handleAnswer(selectedSound, pick, btn) {
+            stopTimer();
+            disableAll(true); 
+
+            // Haptic Feedback Flash
+            btn.classList.add('feedback-flash');
+            setTimeout(() => btn.classList.remove('feedback-flash'), 150);
+
+            const timeTaken = TIME_LIMIT - parseFloat(timerValueEl.textContent);
+            let pointsGained = 0;
+
+            if (selectedSound === pick.correct) {
+                pointsGained = Math.round(5 + (10 - timeTaken)); 
+                
+                btn.classList.add("correct");
+                threatLevelScore += pointsGained;
+                playTone(pick.freq * 2);
+
+                animalShow.textContent = `✅ PROTOCOL SUCCESS (+${pointsGained})`;
+            } else {
+                let pointsLost = 5;
+                threatLevelScore = Math.max(0, threatLevelScore - pointsLost);
+                
+                btn.classList.add("wrong");
+                playTone(140);
+
+                // Show the correct answer
+                document.querySelector(`.sound-btn[data-sound="${pick.correct}"]`).classList.add("correct");
+                animalShow.textContent = `❌ MISCLASSIFICATION (-${pointsLost})`;
+            }
+
+            updateThreatDisplay(threatLevelScore);
+            nextRoundBtn.textContent = `CONTINUE INITIATING (2s)`;
+            nextRoundBtn.disabled = true;
+
+            setTimeout(() => {
+                newRound();
+                nextRoundBtn.disabled = false;
+            }, 2000);
+        }
+
+        function newRound() {
+            stopTimer();
+            soundGrid.innerHTML = "";
+            nextRoundBtn.textContent = "INITIATE NEXT PROTOCOL";
+            animalShow.textContent = "WAITING...";
+
+            currentAnimal = animals[Math.floor(Math.random() * animals.length)];
+            animalShow.textContent = currentAnimal.emoji;
+            correctAnswer = currentAnimal.correct;
+
+            const shuffled = soundOptions.slice().sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(s => {
+                const btn = document.createElement("button");
+                btn.className = "sound-btn";
+                btn.textContent = s;
+                btn.setAttribute("data-sound", s);
+                // Pass 'btn' to the handler so we can apply the flash class
+                btn.onclick = (e) => handleAnswer(s, currentAnimal, e.target); 
+                soundGrid.appendChild(btn);
+            });
+
+            startTimer();
+            disableAll(false);
+        }
+
+        // -----------------------------------
+        // INITIALIZATION
+        // -----------------------------------
+        // Functional Fix: Initialize Audio on the first user interaction (click anywhere)
+        document.body.addEventListener('mousedown', initAudio, { once: true });
+        document.body.addEventListener('keydown', initAudio, { once: true });
+        
+        updateThreatDisplay(threatLevelScore);
+        newRound(); // Start the first round
+    </script>
+
+</body>
+
+</html>

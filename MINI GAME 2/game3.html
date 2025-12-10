@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Unit 3 — Body Parts Label | NEON PROTOCOL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 🖤 Black Neon White Theme Variables - Adjusted for better contrast and design */
+        :root {
+            --color-bg-dark: #0f0f0f; /* Deep dark background */
+            --color-card-dark: #1e1e1e; /* Slightly lighter card background */
+            --color-text-light: #f0f0f0;
+            --color-text-muted: #999999;
+            --neon-blue: #00e5ff; /* Slightly brighter cyan */
+            --neon-green: #39ff14; /* Electric green */
+            --neon-red: #ff3366;
+            --neon-yellow: #fff000;
+            --glow-shadow-blue: 0 0 10px rgba(0, 229, 255, 0.7), 0 0 20px rgba(0, 229, 255, 0.3);
+            --glow-shadow-green: 0 0 10px rgba(57, 255, 20, 0.7);
+            --glow-shadow-yellow: 0 0 8px rgba(255, 240, 0, 0.6);
+            --font-stack: 'Roboto Mono', 'Consolas', monospace;
+            --border-radius-base: 10px;
+        }
+
+        /* ----------------------------------- */
+        /* BASE STYLES */
+        /* ----------------------------------- */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-stack);
+            background-color: var(--color-bg-dark);
+            color: var(--color-text-light);
+            line-height: 1.6;
+            min-height: 100vh; /* Ensure full viewport height */
+            padding-bottom: 20px;
+        }
+
+        header {
+            padding: 20px 15px;
+            text-align: center;
+            background-color: var(--color-card-dark);
+            border-bottom: 3px solid var(--neon-blue);
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.4);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--neon-blue);
+            font-size: clamp(20px, 4vw, 32px); /* Responsive font size */
+            text-shadow: var(--glow-shadow-blue);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        header p {
+            margin-top: 5px;
+            color: var(--color-text-muted);
+            font-size: 0.9em;
+        }
+
+        .wrap {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* ----------------------------------- */
+        /* GAME LAYOUT (RESPONSIVE FLEX) */
+        /* ----------------------------------- */
+        .game {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap; /* Allows wrapping for mobile */
+            justify-content: center;
+        }
+
+        .figure,
+        .labels {
+            background: var(--color-card-dark);
+            padding: 20px;
+            border-radius: var(--border-radius-base);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease-out; /* Smooth hover effect */
+        }
+        
+        /* Figure Side (Main content area) */
+        .figure {
+            flex: 2;
+            min-width: 300px;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .figure .avatar {
+            font-size: 120px; /* Larger and more prominent */
+            line-height: 1;
+            margin: 20px 0;
+            filter: drop-shadow(0 0 10px var(--neon-blue));
+            display: block; /* Ensure centering */
+        }
+
+        .drop-group {
+            margin-top: 25px;
+            text-align: left;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Grid for better drop zone arrangement */
+            gap: 15px;
+        }
+
+        .drop-container { /* New container for label + dropzone */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drop-container>div:first-child {
+            color: var(--neon-blue);
+            font-size: 0.85em;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        /* Drop Zones */
+        .drop {
+            height: 45px;
+            width: 100%;
+            border: 2px dashed var(--neon-blue);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 229, 255, 0.08);
+            color: var(--color-text-muted);
+            font-size: 0.9em;
+            font-weight: 700;
+            transition: border-color 0.2s, background 0.2s, color 0.2s;
+            overflow: hidden; /* For containing the label text */
+            white-space: nowrap;
+        }
+
+        .drop:hover, .drop:focus {
+            background: rgba(0, 229, 255, 0.15);
+            outline: none;
+        }
+
+        /* Labels Side (Drag Pool) */
+        .labels {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .labels h3 {
+            color: var(--neon-yellow);
+            text-shadow: var(--glow-shadow-yellow);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 1.2em;
+        }
+
+        #pool {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .label {
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid var(--neon-yellow);
+            background: rgba(255, 240, 0, 0.15);
+            cursor: grab;
+            font-weight: bold;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 3px rgba(255, 240, 0, 0.7);
+            transition: background 0.1s, transform 0.1s;
+            text-align: center;
+        }
+
+        .label:hover {
+            background: rgba(255, 240, 0, 0.25);
+        }
+
+        .label:active {
+            transform: scale(0.98);
+            cursor: grabbing;
+        }
+
+        /* ----------------------------------- */
+        /* CONTROLS & SCORE */
+        /* ----------------------------------- */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--neon-yellow);
+            border: 2px solid var(--neon-yellow);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+            text-shadow: 0 0 5px rgba(255, 240, 0, 0.5);
+            flex-grow: 1; /* Make buttons grow on small screens */
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--neon-yellow);
+            color: var(--color-bg-dark);
+            box-shadow: 0 0 15px var(--neon-yellow);
+            text-shadow: none;
+        }
+
+        .btn.secondary {
+            color: var(--color-text-muted);
+            border-color: #666;
+            box-shadow: none;
+            text-shadow: none;
+        }
+
+        .btn.secondary:hover {
+            background: #333;
+            color: var(--color-text-light);
+            box-shadow: 0 0 8px #666;
+        }
+
+        .score-display {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px dashed var(--neon-green);
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .score {
+            font-weight: bold;
+            color: var(--neon-green);
+            text-shadow: var(--glow-shadow-green);
+            font-size: 20px;
+            margin-left: 5px;
+        }
+
+        /* ----------------------------------- */
+        /* FEEDBACK STYLES */
+        /* ----------------------------------- */
+        .drop.correct {
+            background: rgba(57, 255, 20, 0.15) !important;
+            border-color: var(--neon-green) !important;
+            color: var(--neon-green) !important;
+            text-shadow: 0 0 5px rgba(57, 255, 20, 0.7);
+            font-weight: 700;
+        }
+
+        .drop.shake {
+            border-color: var(--neon-red) !important;
+            background: rgba(255, 51, 102, 0.1) !important;
+            animation: shake 0.2s 1;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+        }
+
+        /* ----------------------------------- */
+        /* MOBILE OPTIMIZATIONS */
+        /* ----------------------------------- */
+        @media(max-width: 768px) {
+            .game {
+                flex-direction: column; /* Stack the figure and labels vertically */
+                gap: 20px;
+            }
+
+            .figure,
+            .labels {
+                min-width: 100%;
+                padding: 15px;
+            }
+
+            .drop-group {
+                grid-template-columns: 1fr; /* Single column for drop zones on mobile */
+                gap: 10px;
+            }
+
+            .drop-container>div:first-child {
+                font-size: 0.8em;
+            }
+
+            .drop {
+                height: 40px;
+            }
+
+            .controls {
+                flex-direction: column; /* Stack buttons vertically */
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 0;
+            }
+
+            .btn.secondary {
+                margin-top: 10px;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>🧠 HUMAN BODY SYSTEM // LABEL PROTOCOL</h1>
+        <p>// DRAG & DROP ACTIVATED // STATUS: LIVE SCENARIO</p>
+    </header>
+
+    <div class="wrap">
+        <div class="game">
+            <div class="figure">
+                <div class="avatar" aria-label="Human Figure">👤</div> 
+                <div class="drop-group">
+                    <div class="drop-container">
+                        <div>HEAD_AREA:</div>
+                        <div class="drop" data-name="head" id="d-head" role="region" aria-label="Drop zone for head label">AWAITING INPUT</div>
+                    </div>
+                    <div class="drop-container">
+                        <div>HAND_LIMB:</div>
+                        <div class="drop" data-name="hand" id="d-hand" role="region" aria-label="Drop zone for hand label">AWAITING INPUT</div>
+                    </div>
+                    <div class="drop-container">
+                        <div>FOOT_LIMB:</div>
+                        <div class="drop" data-name="foot" id="d-foot" role="region" aria-label="Drop zone for foot label">AWAITING INPUT</div>
+                    </div>
+                    <div class="drop-container">
+                        <div>VISUAL_SENSOR:</div>
+                        <div class="drop" data-name="eye" id="d-eye" role="region" aria-label="Drop zone for eye label">AWAITING INPUT</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="labels">
+                <h3>LABEL POOL:</h3>
+                <div id="pool"></div>
+                <div class="controls">
+                    <button class="btn" id="reset">RESET GAME</button>
+                    <button class="btn secondary" onclick="window.location.href='index.html'">Back to Index</button> 
+                </div>
+                <div class="score-display">PROTOCOL SCORE: <span id="score" class="score">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Core Functions (Beep, Shuffle)
+        function beep(f, d = 0.12) { try { const A = new (window.AudioContext || window.webkitAudioContext)(); const o = A.createOscillator(); const g = A.createGain(); o.connect(g); g.connect(A.destination); o.start(); o.frequency.value = f; g.gain.value = 0.14; g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + d); setTimeout(() => { o.stop(); A.close() }, d * 1000 + 50) } catch (e) { } }
+        function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
+
+        // 2. DOM & State Variables
+        const labels = ['head', 'hand', 'foot', 'eye'];
+        const pool = document.getElementById('pool');
+        const scoreElement = document.getElementById('score');
+        let score = parseInt(localStorage.getItem('u3_score') || 0);
+        scoreElement.textContent = score;
+
+        // 3. Label Pool Building
+        function buildPool() {
+            pool.innerHTML = '';
+            // Get current labels that haven't been correctly placed
+            const placedLabels = Array.from(document.querySelectorAll('.drop.correct')).map(d => d.dataset.name);
+            const availableLabels = labels.filter(l => !placedLabels.includes(l));
+
+            const s = shuffle(availableLabels.slice());
+            s.forEach(l => {
+                const d = document.createElement('div');
+                d.className = 'label';
+                d.draggable = true;
+                d.id = 'l-' + l;
+                d.textContent = l.toUpperCase();
+                d.setAttribute('role', 'button');
+                d.setAttribute('aria-grabbed', 'false');
+
+                // Drag Start Listener
+                d.addEventListener('dragstart', e => { 
+                    e.dataTransfer.setData('text/plain', l); 
+                    e.currentTarget.setAttribute('aria-grabbed', 'true');
+                });
+
+                d.addEventListener('dragend', e => {
+                    e.currentTarget.setAttribute('aria-grabbed', 'false');
+                });
+                
+                pool.appendChild(d);
+            });
+        }
+
+        // 4. Drop Zone Logic
+        document.querySelectorAll('.drop').forEach(drop => {
+            // Drag Over
+            drop.addEventListener('dragover', e => {
+                e.preventDefault();
+                // Visual feedback when dragging over
+                if (!drop.classList.contains('correct')) {
+                    drop.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--neon-yellow');
+                }
+            });
+
+            // Drag Leave
+            drop.addEventListener('dragleave', e => {
+                // Reset visual feedback
+                if (!drop.classList.contains('correct')) {
+                    drop.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--neon-blue');
+                }
+            });
+
+            // Drop Event
+            drop.addEventListener('drop', e => {
+                e.preventDefault();
+                drop.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--neon-blue'); // Reset border color
+                
+                const name = e.dataTransfer.getData('text/plain');
+
+                // Check if the dropzone is already filled (and correct)
+                if (drop.classList.contains('correct')) {
+                    beep(220, 0.1);
+                    return; // Already correct, ignore
+                }
+
+                if (name === drop.dataset.name) {
+                    // Correct Match
+                    drop.textContent = name.toUpperCase();
+                    beep(1200, 0.1);
+                    score += 4;
+                    localStorage.setItem('u3_score', score);
+                    scoreElement.textContent = score;
+
+                    // remove label from pool
+                    const lab = document.getElementById('l-' + name);
+                    if (lab) lab.remove();
+
+                    // Success feedback
+                    drop.classList.add('correct');
+                    drop.style.pointerEvents = 'none'; // Lock the drop zone
+                } else {
+                    // Incorrect Match
+                    beep(220, 0.1);
+                    score = Math.max(0, score - 1);
+                    localStorage.setItem('u3_score', score);
+                    scoreElement.textContent = score;
+
+                    // Error feedback
+                    drop.classList.add('shake');
+                    setTimeout(() => {
+                        drop.classList.remove('shake');
+                    }, 200);
+                }
+            });
+        });
+
+        // 5. Reset Button Logic
+        document.getElementById('reset').addEventListener('click', () => {
+            buildPool();
+            document.querySelectorAll('.drop').forEach(d => {
+                d.textContent = 'AWAITING INPUT';
+                d.style.cssText = ''; // Clear inline styles
+                d.style.pointerEvents = 'auto';
+                d.classList.remove('correct', 'shake');
+            });
+            // Reset score to 0 or keep current score, based on preference.
+            // Keeping current score for persistent score tracking unless a full "clear data" is needed.
+            // For a full reset (score too):
+            // score = 0;
+            // localStorage.setItem('u3_score', score);
+            // scoreElement.textContent = score;
+        });
+
+        // Initial setup
+        buildPool();
+    </script>
+</body>
+
+</html>

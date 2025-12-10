@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Unit 6 — Alien Light Projection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ----------------------- VARIABLES & BASE STYLES ----------------------- */
+    :root {
+      --bg: #0f172a;
+      /* Deep Space Blue */
+      --accent: #a78bfa;
+      /* Lavender/Violet */
+      --correct-color: #34d399;
+      /* Mint Green */
+      --wrong-color: #f87171;
+      /* Coral Red */
+      --shadow-block-bg: #1e293b;
+      /* Darker slate */
+      --glow-accent: 0 0 10px rgba(167, 139, 250, 0.7);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      /* Sci-fi font */
+      background: var(--bg);
+      color: #e2e8f0;
+    }
+
+    header {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      position: relative;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--accent);
+      text-shadow: var(--glow-accent);
+      letter-spacing: 2px;
+    }
+
+    header p {
+      color: #94a3b8;
+      margin-top: 5px;
+    }
+
+    /* Floating Back Button */
+    .back-btn-float {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #334155;
+      color: #e2e8f0;
+      font-size: 0.8em;
+      text-decoration: none;
+      border: 2px solid #64748b;
+      transition: 0.2s;
+    }
+
+    .back-btn-float:hover {
+      background: #475569;
+      border-color: var(--correct-color);
+      color: var(--correct-color);
+    }
+
+    .wrap {
+      max-width: 700px;
+      margin: 20px auto;
+      padding: 12px
+    }
+
+    .card {
+      background: var(--shadow-block-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), var(--glow-accent);
+      border: 1px solid var(--accent);
+    }
+
+    /* ----------------------- GAME ELEMENTS ----------------------- */
+    #object {
+      font-size: clamp(80px, 15vw, 100px);
+      /* Massive object emoji */
+      margin-bottom: 25px;
+      filter: drop-shadow(0 0 10px var(--accent));
+      /* Subtle glow */
+      height: 100px;
+      line-height: 1;
+    }
+
+    .items {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .shadow-container {
+      flex: 1;
+      min-width: 130px;
+      max-width: 150px;
+      height: 120px;
+      /* Fixed height for consistent look */
+      padding: 10px;
+      border-radius: 10px;
+      border: 3px solid #334155;
+      cursor: pointer;
+      text-align: center;
+      background: #0f172a;
+      /* Inner background is darker */
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      transition: 0.2s, box-shadow 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shadow-container:hover:not(.disabled) {
+      border-color: var(--accent);
+      box-shadow: 0 0 15px var(--accent);
+    }
+
+    /* Style the SVG shadow inside the container */
+    .shadow-container svg {
+      fill: #e2e8f0;
+      /* Light color for the projected shadow */
+      width: 80%;
+      height: 80%;
+      transition: fill 0.2s;
+    }
+
+    /* ----------------------- FEEDBACK STYLES ----------------------- */
+    .shadow-container.correct {
+      border-color: var(--correct-color) !important;
+      box-shadow: 0 0 20px var(--correct-color);
+      background: #10b981;
+    }
+
+    .shadow-container.correct svg {
+      fill: var(--bg);
+      /* Dark fill when correct */
+    }
+
+    .shadow-container.wrong {
+      border-color: var(--wrong-color) !important;
+      box-shadow: 0 0 15px var(--wrong-color);
+      animation: shake 0.4s;
+    }
+
+    .shadow-container.disabled {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20%,
+      60% {
+        transform: translateX(-5px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(5px);
+      }
+    }
+
+    /* ----------------------- CONTROLS ----------------------- */
+    .btn {
+      padding: 10px 15px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .btn:hover {
+      background: #c4b5fd;
+      box-shadow: var(--glow-accent);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .score-display {
+      margin-top: 15px;
+      font-size: 1.2em;
+      color: var(--correct-color);
+      text-shadow: 0 0 5px rgba(52, 211, 153, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+            <a href="index.html" class="back-btn-float">← Back to Index</a>
+       
+        <h1>👽 Unit 6: ALIEN LIGHT PROJECTION</h1>
+        <p>Match the object to its projected alien shadow.</p>
+  </header>
+
+  <div class="wrap">
+        <div class="card">
+              <div style="text-align:center">
+                    <div id="object"></div>
+                   
+                    <div class="controls-row">
+                          <button id="next" class="btn">New Transmission</button>
+                      </div>
+                   
+                    <div class="score-display">Protocol Score: <span id="score">0</span></div>
+                </div>
+
+              <div style="margin-top:25px" id="shadows" class="items"></div>
+          </div>
+  </div>
+
+  <script>
+    function beep(f, d = 0.12) { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(); const g = a.createGain(); o.connect(g); g.connect(a.destination); o.start(); o.frequency.value = f; g.gain.value = 0.14; g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d); setTimeout(() => { o.stop(); a.close() }, d * 1000 + 50) } catch (e) { } }
+
+    // SVG Path Data for shadows (100x100 viewport)
+    const svgShadows = {
+      mug: '<svg viewBox="0 0 100 100"><path d="M 20 20 L 20 80 C 20 85 25 90 30 90 L 70 90 C 75 90 80 85 80 80 L 80 50 C 90 50 95 45 95 40 C 95 35 90 30 80 30 L 80 20 L 20 20 Z M 75 45 L 75 35 C 80 35 80 45 75 45 Z" /></svg>', // Mug with handle profile
+      plane: '<svg viewBox="0 0 100 100"><path d="M 10 50 L 90 50 L 80 40 L 75 40 L 70 30 L 70 70 L 75 60 L 80 60 L 90 50 L 10 50 Z M 30 50 L 30 20 L 40 20 L 40 50 Z M 30 50 L 30 80 L 40 80 L 40 50 Z" /></svg>', // Airplane (wings and fuselage)
+      tree: '<svg viewBox="0 0 100 100"><path d="M 50 10 L 20 70 L 80 70 L 50 10 Z M 45 70 L 45 95 L 55 95 L 55 70 Z" /></svg>', // Cone top, rectangle trunk
+      hammer: '<svg viewBox="0 0 100 100"><path d="M 20 75 L 80 75 L 80 85 L 20 85 Z M 15 50 L 85 50 L 85 60 L 15 60 Z" /></svg>', // Handle and flat hammer head
+      book: '<svg viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="70" /></svg>', // Simple rectangle
+      umbrella: '<svg viewBox="0 0 100 100"><path d="M 10 50 A 40 40 0 0 1 90 50 L 90 60 L 10 60 Z M 50 60 L 50 90" /></svg>', // Semi-circle top and pole
+    };
+
+
+    const objects = [
+      { id: 'mug', emoji: '☕', shadow: svgShadows.mug },
+      { id: 'plane', emoji: '✈️', shadow: svgShadows.plane },
+      { id: 'tree', emoji: '🌲', shadow: svgShadows.tree },
+      { id: 'hammer', emoji: '🔨', shadow: svgShadows.hammer },
+      { id: 'book', emoji: '📚', shadow: svgShadows.book },
+      { id: 'umbrella', emoji: '☂️', shadow: svgShadows.umbrella },
+    ];
+
+    let currentObject = null;
+    let gameActive = true;
+    let score = parseInt(localStorage.getItem('u6_score') || 0);
+    document.getElementById('score').textContent = score;
+
+    // Element references
+    const objectEl = document.getElementById('object');
+    const shadowsEl = document.getElementById('shadows');
+    const scoreEl = document.getElementById('score');
+    const nextBtn = document.getElementById('next');
+
+    function disableShadows(state) {
+      shadowsEl.querySelectorAll('.shadow-container').forEach(s => {
+        s.classList.toggle('disabled', state);
+      });
+    }
+
+    function handleAnswer(selectedShadowSVG, correctShadowSVG, element) {
+      if (!gameActive) return;
+
+      gameActive = false;
+      disableShadows(true); // Stop further clicking
+
+      if (selectedShadowSVG === correctShadowSVG) {
+        beep(1100, 0.12);
+        score += 5;
+        element.classList.add('correct');
+      } else {
+        beep(220, 0.12);
+        score = Math.max(0, score - 2);
+        element.classList.add('wrong');
+
+        // Highlight the correct answer briefly
+        const correctEl = Array.from(shadowsEl.querySelectorAll('.shadow-container')).find(s => s.dataset.svg === correctShadowSVG);
+        if (correctEl) {
+          correctEl.style.borderColor = "var(--correct-color)";
+          correctEl.style.boxShadow = `0 0 8px var(--correct-color)`;
+        }
+      }
+
+      localStorage.setItem('u6_score', score);
+      scoreEl.textContent = score;
+
+      // Wait for feedback to register before moving to the next round
+      setTimeout(newRound, 1500);
+    }
+
+    function newRound() {
+      // 1. Reset state
+      gameActive = true;
+      shadowsEl.innerHTML = '';
+      nextBtn.disabled = false;
+
+      // 2. Select new object
+      const idx = Math.floor(Math.random() * objects.length);
+      currentObject = objects[idx];
+      objectEl.textContent = currentObject.emoji;
+
+      // 3. Create shadow choices
+      const choices = [currentObject.shadow];
+      while (choices.length < 4) {
+        const s = objects[Math.floor(Math.random() * objects.length)].shadow;
+        if (!choices.includes(s)) choices.push(s);
+      }
+      choices.sort(() => Math.random() - 0.5);
+
+      // 4. Render shadow choices
+      choices.forEach(sh => {
+        const d = document.createElement('div');
+        d.className = 'shadow-container';
+        d.dataset.svg = sh; // Store the SVG string for checking
+        d.innerHTML = sh; // Inject the SVG directly
+
+        d.onclick = (e) => handleAnswer(sh, currentObject.shadow, e.currentTarget);
+        shadowsEl.appendChild(d);
+      });
+    }
+
+    nextBtn.addEventListener('click', newRound);
+    newRound();
+  </script>
+</body>
+
+</html>

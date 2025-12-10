@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Unit 8 — Neon Chemistry Lab</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Michroma&family=Space+Grotesk:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ----------------------- 1. NEON VARIABLES & BASE ----------------------- */
+    :root {
+      --bg: #110022;
+      /* Deep violet background */
+      --accent: #ff00ff;
+      /* Neon Magenta */
+      --dark-text: #e0ccff;
+      /* Off-white neon text */
+      --correct-neon: #00ff00;
+      /* Neon Green */
+      --wrong-neon: #ff3333;
+      /* Neon Red */
+      --bin-border: #660066;
+      /* Dark Magenta Border */
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      /* Modern, clean font for body text */
+      background: var(--bg);
+      color: var(--dark-text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ----------------------- 2. HEADER & LAYOUT ----------------------- */
+    header {
+      padding: 20px 10px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent);
+      letter-spacing: 2px;
+      font-size: clamp(1.4em, 5vw, 2em);
+      /* Responsive font size */
+      font-family: 'Michroma', sans-serif;
+    }
+
+    p {
+      color: #aa88cc;
+      font-size: clamp(0.9em, 2vw, 1.1em);
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 10px;
+      flex-grow: 1;
+      width: 95%;
+    }
+
+    /* Responsive Grid for Main Content (Items & Bins) */
+    .board {
+      display: grid;
+      grid-template-columns: 1fr;
+      /* Stack on mobile */
+      gap: 20px;
+    }
+
+    /* Breakpoint for Tablets and Desktops */
+    @media (min-width: 600px) {
+      .board {
+        grid-template-columns: 1fr 1fr;
+        /* Two columns */
+      }
+    }
+
+    .items,
+    .bins {
+      background: #220044;
+      padding: 15px;
+      border-radius: 15px;
+      border: 3px solid var(--bin-border);
+      box-shadow: 0 0 15px rgba(255, 0, 255, 0.4);
+    }
+
+    h3 {
+      color: var(--accent);
+      text-shadow: 0 0 5px var(--accent);
+      border-bottom: 1px dashed var(--bin-border);
+      padding-bottom: 8px;
+      font-family: 'Michroma', sans-serif;
+      font-size: 1.1em;
+    }
+
+    /* ----------------------- 3. DRAG ITEMS ----------------------- */
+    #pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--dark-text);
+      background: #330066;
+      cursor: grab;
+      color: var(--dark-text);
+      text-shadow: 0 0 3px rgba(255, 255, 255, 0.3);
+      transition: all 0.3s;
+      font-weight: 700;
+      flex-grow: 1;
+      text-align: center;
+      min-width: 100px;
+      /* Ensures they don't get too small */
+    }
+
+    .item:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Item feedback states */
+    .item.correct {
+      border-color: var(--correct-neon);
+      background: #004400;
+      box-shadow: 0 0 15px var(--correct-neon);
+      color: var(--correct-neon);
+      pointer-events: none;
+      /* Disable dragging when animating away */
+    }
+
+    .item.wrong {
+      border-color: var(--wrong-neon);
+      background: #440000;
+      box-shadow: 0 0 15px var(--wrong-neon);
+      color: var(--wrong-neon);
+      animation: shake 0.4s;
+    }
+
+    /* ----------------------- 4. DROP BINS ----------------------- */
+    .bin {
+      height: 100px;
+      border: 3px dashed var(--accent);
+      border-radius: 15px;
+      background: #1a0033;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1em;
+      font-weight: 700;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .bin.drag-over {
+      border-color: var(--correct-neon);
+      box-shadow: 0 0 15px var(--correct-neon);
+    }
+
+    #sol {
+      color: var(--correct-neon);
+      text-shadow: 0 0 8px var(--correct-neon);
+    }
+
+    #insol {
+      color: var(--wrong-neon);
+      text-shadow: 0 0 8px var(--wrong-neon);
+    }
+
+    /* ----------------------- 5. CONTROLS & ANIMATION ----------------------- */
+    .btn {
+      padding: 10px 15px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      text-shadow: 0 0 5px var(--bg);
+      transition: background 0.2s, box-shadow 0.2s;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .btn:hover {
+      background: #ff66ff;
+      box-shadow: 0 0 10px #ff66ff;
+    }
+
+    #message {
+      min-height: 20px;
+      margin-top: 15px;
+      padding: 5px;
+      font-size: 1em;
+      color: var(--dark-text);
+    }
+
+    .score-display {
+      margin-top: 15px;
+      font-size: 1.2em;
+      font-family: 'Michroma', sans-serif;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20%,
+      60% {
+        transform: translateX(-5px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(5px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🧪 Unit 8: NEON CHEMISTRY LAB</h1>
+    <p>Drag the chemicals into the correct luminous flask: Soluble or Insoluble.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="board">
+      <div class="items">
+        <h3>Chemicals to Test</h3>
+        <div id="pool"></div>
+      </div>
+
+      <div class="bins">
+        <h3>Experimental Results</h3>
+        <div class="bin" id="sol">SOLUBLE (Dissolves)</div>
+        <div class="bin" id="insol">INSOLUBLE (Does Not Dissolve)</div>
+
+        <div id="message">Drop an item to start the test.</div>
+
+        <div style="margin-top:20px">
+          <button id="reset" class="btn">New Experiment</button>
+          <a class="btn" href="index.html" style="background:#444;margin-left:8px">Back to Index</a>
+        </div>
+        <div class="score-display">Lab Score: <span id="score">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function beep(f, d = 0.12) { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(); const g = a.createGain(); o.connect(g); g.connect(a.destination); o.start(); o.frequency.value = f; g.gain.value = 0.14; g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d); setTimeout(() => { o.stop(); a.close() }, d * 1000 + 50) } catch (e) { } }
+
+    const items = [
+      { id: 'salt', label: 'Salt Crystals', type: 'soluble' },
+      { id: 'sand', label: 'Fine Sand', type: 'insoluble' },
+      { id: 'sugar', label: 'Granulated Sugar', type: 'soluble' },
+      { id: 'oil', label: 'Cooking Oil', type: 'insoluble' },
+      { id: 'vinegar', label: 'Vinegar', type: 'soluble' },
+      { id: 'pebble', label: 'Small Pebble', type: 'insoluble' },
+      { id: 'baking', label: 'Baking Soda', type: 'soluble' },
+      { id: 'flour', label: 'Wheat Flour', type: 'insoluble' }
+    ];
+
+    let score = parseInt(localStorage.getItem('u8_score') || 0);
+    document.getElementById('score').textContent = score;
+
+    const messageEl = document.getElementById('message');
+
+    function build() {
+      const pool = document.getElementById('pool');
+      pool.innerHTML = '';
+      messageEl.textContent = 'Drop an item to start the test.';
+      messageEl.style.color = 'var(--dark-text)'; // Reset message color
+      messageEl.style.textShadow = 'none';
+
+      items.slice().sort(() => Math.random() - 0.5).forEach(it => {
+        const d = document.createElement('div');
+        d.className = 'item';
+        d.draggable = true;
+        d.dataset.type = it.type;
+        d.id = 'i-' + it.id;
+        d.textContent = it.label;
+
+        d.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', it.id));
+        pool.appendChild(d);
+      });
+    }
+
+    // Add drag/drop handlers for bins
+    document.querySelectorAll('.bin').forEach(el => {
+      // Visual feedback when item is dragged over
+      el.addEventListener('dragover', e => e.preventDefault());
+      el.addEventListener('dragenter', e => e.currentTarget.classList.add('drag-over'));
+      el.addEventListener('dragleave', e => e.currentTarget.classList.remove('drag-over'));
+
+      el.addEventListener('drop', e => {
+        e.preventDefault();
+        e.currentTarget.classList.remove('drag-over');
+
+        const itemId = e.dataTransfer.getData('text/plain');
+        const elItem = document.getElementById('i-' + itemId);
+        if (!elItem) return;
+
+        const binId = el.id;
+        const correctType = binId === 'sol' ? 'soluble' : 'insoluble';
+
+        if (elItem.dataset.type === correctType) {
+          // Correct Answer
+          beep(1100, 0.12);
+          score += 5;
+          localStorage.setItem('u8_score', score);
+          document.getElementById('score').textContent = score;
+
+          elItem.classList.add('correct');
+          messageEl.textContent = `✅ Result: ${elItem.textContent} is ${correctType}. (+5 points)`;
+          messageEl.style.color = 'var(--correct-neon)';
+          messageEl.style.textShadow = '0 0 5px rgba(0, 255, 0, 0.5)';
+
+          setTimeout(() => {
+            elItem.remove(); // Remove item after visual cue
+            if (document.getElementById('pool').children.length === 0) {
+              messageEl.textContent = "Experiment Complete! Press 'New Experiment' to start again.";
+              messageEl.style.textShadow = 'none';
+              messageEl.style.color = 'var(--dark-text)';
+            }
+          }, 500);
+
+        } else {
+          // Incorrect Answer
+          beep(220, 0.12);
+          score = Math.max(0, score - 2);
+          localStorage.setItem('u8_score', score);
+          document.getElementById('score').textContent = score;
+
+          elItem.classList.add('wrong');
+          messageEl.textContent = `❌ Error: ${elItem.textContent} is NOT ${binId}. (-2 points)`;
+          messageEl.style.color = 'var(--wrong-neon)';
+          messageEl.style.textShadow = '0 0 5px rgba(255, 51, 51, 0.5)';
+
+
+          setTimeout(() => {
+            elItem.classList.remove('wrong'); // Remove wrong feedback
+            messageEl.textContent = 'Try another item or bin.';
+            messageEl.style.color = 'var(--dark-text)';
+            messageEl.style.textShadow = 'none';
+          }, 800);
+        }
+      });
+    });
+
+    document.getElementById('reset').addEventListener('click', build);
+
+    build();
+  </script>
+</body>
+
+</html>

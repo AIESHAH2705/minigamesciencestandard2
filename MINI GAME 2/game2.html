@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Unit 2 — Science Room Rules | NEON PROTOCOL</title>
+    <style>
+        /* 🖤 Black Neon White Theme Variables */
+        :root {
+            --color-bg-dark: #111111;
+            --color-card-dark: #1b1b1b;
+            --color-text-light: #ffffff;
+            --color-text-muted: #aaaaaa;
+            --neon-blue: #00ffff;
+            /* Cyan/Aqua for headers */
+            --neon-green: #00ff80;
+            /* Bright Green for CORRECT */
+            --neon-red: #ff3366;
+            /* Hot Pink/Red for INCORRECT */
+            --neon-yellow: #fff000;
+            /* Electric Yellow for button */
+            --glow-shadow: 0 0 6px rgba(0, 255, 255, 0.4);
+            --font-stack: 'Consolas', 'Courier New', monospace;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-stack);
+            background-color: var(--color-bg-dark);
+            color: var(--color-text-light);
+            line-height: 1.6;
+        }
+
+        header {
+            padding: 40px 14px 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--neon-blue);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 26px;
+            color: var(--neon-blue);
+            text-shadow: var(--glow-shadow);
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin-top: 5px;
+            color: var(--color-text-muted);
+        }
+
+        .wrap {
+            max-width: 820px;
+            margin: 20px auto;
+            padding: 12px
+        }
+
+        .card {
+            background: var(--color-card-dark);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Scenario Display */
+        #scenario {
+            padding: 10px;
+            border-left: 4px solid var(--neon-blue);
+            margin-bottom: 20px;
+        }
+
+        #scenario h3 {
+            margin-top: 0;
+            color: var(--neon-blue);
+            text-shadow: 0 0 4px rgba(0, 255, 255, 0.2);
+            font-size: 18px;
+        }
+
+        /* Choices List */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px
+        }
+
+        .choice {
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid var(--color-text-muted);
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            transition: border 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+
+        .choice:hover {
+            border-color: var(--neon-yellow);
+            background: rgba(255, 240, 0, 0.08);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 15px;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--neon-yellow);
+            border: 2px solid var(--neon-yellow);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+            text-shadow: 0 0 3px rgba(255, 240, 0, 0.4);
+        }
+
+        .btn:hover {
+            background: var(--neon-yellow);
+            color: var(--color-bg-dark);
+            box-shadow: 0 0 12px var(--neon-yellow);
+            text-shadow: none;
+        }
+
+        .btn.secondary {
+            background: transparent;
+            color: var(--color-text-muted);
+            border-color: #666;
+            box-shadow: none;
+            text-shadow: none;
+        }
+
+        .btn.secondary:hover {
+            background: #333;
+            color: var(--color-text-light);
+        }
+
+        /* Score Display */
+        .score-area {
+            margin-top: 15px;
+            padding: 10px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            color: var(--color-text-muted);
+        }
+
+        .score {
+            font-weight: bold;
+            color: var(--neon-green);
+            text-shadow: 0 0 5px rgba(0, 255, 128, 0.5);
+            font-size: 18px;
+        }
+
+        /* Feedback Styles */
+        .correct {
+            background: rgba(0, 255, 128, 0.15) !important;
+            border-color: var(--neon-green) !important;
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+
+        .wrong {
+            background: rgba(255, 51, 102, 0.15) !important;
+            border-color: var(--neon-red) !important;
+            box-shadow: 0 0 8px var(--neon-red);
+        }
+
+        @media(max-width:520px) {
+            h1 {
+                font-size: 20px
+            }
+
+            .btn {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+          <h1>⚠️ LAB SAFETY PROTOCOL 🔬</h1>
+          <p>// ACCESS LEVEL: YEAR 2 // STATUS: LIVE SCENARIO</p>
+    </header>
+
+    <div class="wrap">
+          <div class="card">
+                <div id="scenario"></div>
+                <div class="choices" id="choices"></div>
+
+                <div style="margin-top:20px; display:flex; gap:10px;">
+                      <button class="btn" id="next">NEXT SCENARIO >> </button>
+                      <a class="btn secondary" href="index.html">Back to Index</a>
+                    </div>
+
+                <div class="score-area">
+                      PROTOCOL SCORE: <span id="score" class="score">0</span> | BEST: <span id="best">0</span>
+                    </div>
+              </div>
+    </div>
+
+    <script>
+        function beep(freq = 440, d = 0.12) {
+            try {
+                const a = new (window.AudioContext || window.webkitAudioContext)();
+                const o = a.createOscillator();
+                const g = a.createGain();
+                o.connect(g); g.connect(a.destination);
+                o.start(); o.frequency.value = freq;
+                g.gain.value = 0.15;
+                g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d);
+                setTimeout(() => { o.stop(); a.close() }, d * 1000 + 50);
+            } catch (e) { }
+        }
+
+        /* Updated Questions Array - KEPT UNCHANGED FOR FUNCTIONALITY */
+        const Q = [
+            { q: 'You see a spill on the floor. What should you do?', a: ['Run across it quickly', 'Tell the teacher and keep away', 'Jump over it'], correct: 1 },
+            { q: 'You want to smell a chemical. You should:', a: ['Put your nose close to it', 'Waft the air gently toward you', 'Taste a little'], correct: 1 },
+            { q: 'If a glass beaker breaks, you should:', a: ['Pick it up with bare hands', 'Tell the teacher immediately', 'Kick the pieces aside'], correct: 1 },
+            { q: 'Before using a science tool, you should:', a: ['Ask the teacher first', 'Use it without asking', 'Throw it to a friend'], correct: 0 },
+            { q: 'If something is hot, you should:', a: ['Touch it quickly', 'Ask for help and use tongs', 'Blow on it hard'], correct: 1 },
+            { q: 'When carrying scissors, you should:', a: ['Point them upward', 'Run with them', 'Hold the blades closed and walk slowly'], correct: 2 },
+            { q: 'You see a friend playing with wires. You should:', a: ['Tell a teacher', 'Join them', 'Pull the wires'], correct: 0 },
+            { q: 'If water spills near electrical items, you should:', a: ['Leave it there', 'Tell the teacher and move away', 'Touch the plug'], correct: 1 },
+            { q: 'When heating something, you should:', a: ['Look directly over it', 'Use goggles and follow instructions', 'Put your face close'], correct: 1 },
+            { q: 'Before leaving the science room, you should:', a: ['Clean your area', 'Leave everything messy', 'Hide tools'], correct: 0 }
+        ];
+
+        let idx = 0;
+        let score = parseInt(localStorage.getItem('u2_score') || 0);
+        let best = parseInt(localStorage.getItem('u2_best') || 0);
+        document.getElementById('score').textContent = score;
+        document.getElementById('best').textContent = best;
+
+        function showQuestion() {
+            // Reset button state
+            document.getElementById('next').disabled = true;
+            document.getElementById('next').style.opacity = '0.5';
+
+            const s = Q[idx];
+            document.getElementById('scenario').innerHTML =
+                `<h3>CRITICAL SCENARIO ${idx + 1}:</h3><p style="font-size:16px; color:var(--color-text-light)">${s.q}</p>`;
+
+            const ch = document.getElementById('choices');
+            ch.innerHTML = '';
+
+            s.a.forEach((opt, i) => {
+                const d = document.createElement('div');
+                d.className = 'choice';
+                d.textContent = `[${i + 1}] ${opt}`; // Added index for a tech feel
+
+                d.onclick = () => {
+                    // Enable next button after selection
+                    document.getElementById('next').disabled = false;
+                    document.getElementById('next').style.opacity = '1';
+
+                    if (i === s.correct) {
+                        beep(1200, 0.12);
+                        score += 3;
+                        localStorage.setItem('u2_score', score);
+                        if (score > best) { best = score; localStorage.setItem('u2_best', best); }
+                        d.classList.add('correct');
+                        d.innerHTML += '<span style="float:right; color:var(--neon-green)">[PROTOCOL CONFIRMED]</span>';
+                    } else {
+                        beep(220, 0.12);
+                        score = Math.max(0, score - 1);
+                        localStorage.setItem('u2_score', score);
+                        d.classList.add('wrong');
+                        d.innerHTML += '<span style="float:right; color:var(--neon-red)">[PROTOCOL FAILED]</span>';
+
+                        // Highlight the correct answer briefly
+                        const correctChoice = ch.children[s.correct];
+                        correctChoice.classList.add('correct');
+                        correctChoice.innerHTML += '<span style="float:right; color:var(--neon-green); font-size:12px;">(CORRECT)</span>';
+                    }
+                    document.getElementById('score').textContent = score;
+                    document.getElementById('best').textContent = best;
+                    Array.from(ch.children).forEach(c => c.onclick = null);
+                };
+                ch.appendChild(d);
+            });
+        }
+
+        document.getElementById('next').addEventListener('click', () => {
+            idx = (idx + 1) % Q.length;
+            showQuestion();
+        });
+
+        showQuestion();
+    </script>
+</body>
+
+</html>

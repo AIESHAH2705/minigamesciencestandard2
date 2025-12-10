@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Living vs Non-living — Match Game (NEON)</title>
+    <style>
+        /* 💡 NEON THEME VARIABLES */
+        :root {
+            --bg: #000000;
+            /* Pure black background */
+            --card-bg: #1a1a1a;
+            /* Dark gray/black for contrast panels */
+            --accent-primary: #00ffff;
+            /* Cyan/Aqua Neon */
+            --accent-secondary: #ff00ff;
+            /* Magenta Neon (for accents/buttons) */
+            --ok: #00ff80;
+            /* Green Neon for correct */
+            --bad: #ff3333;
+            /* Red Neon for incorrect */
+            --text-light: #ffffff;
+            /* White text */
+            --text-dark: var(--accent-primary);
+            /* Primary text color is neon */
+            --shadow-neon-primary: 0 0 10px rgba(0, 255, 255, 0.5);
+            --shadow-neon-secondary: 0 0 8px rgba(255, 0, 255, 0.5);
+            --font-stack: 'Consolas', 'Courier New', monospace;
+            /* Tech/Code font */
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Major+Mono+Display&display=swap');
+        /* Importing a distinctive monospace font for modern neon feel */
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-stack);
+            background-color: var(--bg);
+            /* Solid black background */
+            color: var(--text-light);
+            line-height: 1.4;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 30px 18px 20px;
+            text-align: center;
+            background-color: var(--bg);
+            color: var(--text-light);
+            border-bottom: 3px solid var(--accent-primary);
+            box-shadow: 0 0 15px var(--accent-primary);
+            /* Primary neon glow */
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(24px, 5vw, 32px); /* Fluid sizing for mobile */
+            font-weight: 700;
+            color: var(--accent-primary);
+            text-shadow: var(--shadow-neon-primary);
+        }
+
+        header p {
+            margin-top: 5px;
+            font-size: 14px;
+            color: var(--text-light);
+            opacity: 0.7;
+        }
+
+        .wrap {
+            max-width: 1050px;
+            margin: 20px auto 30px;
+            padding: 12px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-neon-secondary);
+            /* Secondary neon glow */
+            border: 2px solid var(--accent-secondary);
+        }
+
+        .top {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .btn {
+            background: var(--accent-secondary);
+            color: var(--bg);
+            /* Dark text on bright button */
+            padding: 10px 15px;
+            border-radius: 5px;
+            /* Sharper corners */
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            text-shadow: 0 0 5px var(--bg);
+            /* Text glow effect */
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            background: var(--text-light);
+            /* Brighter on hover */
+            box-shadow: 0 0 20px var(--accent-secondary);
+        }
+
+        .btn.secondary {
+            background: var(--card-bg);
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            text-shadow: var(--shadow-neon-primary);
+        }
+        .btn.secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg);
+            box-shadow: 0 0 20px var(--accent-primary);
+        }
+
+        .score {
+            font-weight: 700;
+            margin-left: 8px;
+            font-size: 18px;
+            color: var(--ok);
+            /* Score uses success color */
+            text-shadow: 0 0 5px var(--ok);
+        }
+
+        .game {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            border-top: 1px solid var(--accent-primary);
+            padding-top: 15px;
+        }
+
+        .left,
+        .right {
+            flex: 1;
+            min-width: 300px;
+            padding: 10px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 12px;
+            font-size: 16px;
+            color: var(--accent-primary);
+            text-shadow: 0 0 5px var(--accent-primary);
+        }
+
+        /* small icons pool */
+        .pool {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 12px
+        }
+
+        .tile {
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid var(--card-bg);
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: box-shadow 0.2s, border-color 0.2s;
+            color: var(--text-light);
+        }
+
+        .tile:hover {
+            box-shadow: 0 0 10px var(--accent-secondary);
+            border-color: var(--accent-secondary);
+        }
+
+        .tile[disabled] {
+            opacity: 0.2 !important;
+            cursor: not-allowed;
+            box-shadow: none !important;
+        }
+
+        .tile .svg-wrap {
+            /* SVG styling is done via the SVG's internal path colors */
+            filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
+            width: 56px;
+            height: 56px;
+            margin: 0 auto
+        }
+
+        /* big grid */
+        .big-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            align-items: stretch
+        }
+
+        .big-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            border: 3px dashed var(--accent-primary);
+            /* Primary neon dashed border */
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            min-height: 150px;
+            color: var(--text-light);
+        }
+
+        .big-card:hover {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 15px var(--accent-secondary);
+            transform: scale(1.02);
+        }
+
+        .big-card .svg-wrap {
+            filter: drop-shadow(0 0 4px var(--text-light));
+            width: 72px;
+            height: 72px;
+            margin: 6px auto
+        }
+
+        .hint {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 8px
+        }
+
+        /* Custom Styles for Feedback */
+        .tile[style*="outline"] {
+            border-color: var(--accent-secondary) !important;
+            box-shadow: 0 0 0 4px var(--accent-secondary) !important;
+            outline: none !important; /* Override default outline */
+        }
+
+        /* SUCCESS STATE */
+        .big-card[style*="box-shadow"] {
+            background-color: #0d1a0d !important;
+            /* Subtle dark green background */
+            border: 3px solid var(--ok) !important;
+            box-shadow: 0 0 15px var(--ok) !important;
+        }
+
+        /* ERROR STATE (Shake) */
+        .big-card[style*="transform"] {
+            border-color: var(--bad) !important;
+            box-shadow: 0 0 10px var(--bad) !important;
+            animation: shake 0.16s 2;
+        }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            50% { transform: translate(-1px, -1px) rotate(0deg); }
+            100% { transform: translate(1px, 1px) rotate(0deg); }
+        }
+
+        .reminder {
+            margin-top: 20px;
+            color: var(--accent-primary);
+            font-size: 14px;
+            border-top: 1px solid var(--accent-primary);
+            padding-top: 10px;
+            text-shadow: 0 0 3px var(--accent-primary);
+        }
+        
+        /* ------------------ RESPONSIVENESS ------------------ */
+
+        @media(max-width: 650px) {
+            h1 {
+                font-size: 24px
+            }
+
+            header {
+                padding: 20px 10px 15px;
+            }
+
+            /* Stack controls vertically on small screens */
+            .top {
+                flex-direction: column;
+                align-items: stretch
+            }
+
+            .controls {
+                justify-content: center;
+                gap: 5px; /* Tighter gap */
+            }
+
+            /* Make buttons full width/better size for tapping */
+            .btn {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .game {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .left,
+            .right {
+                min-width: 100%;
+                padding: 5px;
+            }
+            
+            /* Smaller tiles on small phones */
+            .pool {
+                grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            }
+
+            .tile .svg-wrap {
+                width: 40px;
+                height: 40px;
+            }
+            .tile > div {
+                font-size: 10px !important;
+            }
+
+            .big-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+            .big-card .svg-wrap {
+                width: 60px;
+                height: 60px;
+            }
+
+            .hint {
+                font-size: 11px;
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>👾 SYSTEM 01: LIVING VS NON-LIVING 🌿</h1>
+        <p>Match the small icon to its big partner. **// CATEGORY_MATCH_MODE**</p>
+    </header>
+
+    <div class="wrap">
+        <div class="card">
+            <div class="top">
+                <div>
+                    <strong>// ROUND:</strong> <span id="round">1</span>
+                    <span class="hint">• Tap a **small icon** (left) first, then tap its **matching big icon**
+                        (right).</span>
+                </div>
+                <div class="controls">
+                    <button id="new" class="btn" title="Start a new set of objects">NEW SET</button>
+                    <button id="reset-score" class="btn secondary" title="Clear saved scores">CLEAR SCORE</button>
+                    <a class="btn secondary" href="index.html" style="text-decoration:none">EXIT MODULE</a>
+                    <div style="margin-left:12px; white-space: nowrap;">// SCORE: <span id="score"
+                            class="score">0</span> | BEST: <span id="best">0</span></div>
+                </div>
+            </div>
+
+            <div class="game">
+                <div class="left">
+                    <div class="section-title">INVENTORY POOL (Pick an item to match)</div>
+                    <div id="pool" class="pool" aria-live="polite"></div>
+                </div>
+
+                <div class="right">
+                    <div class="section-title">UNIT TARGETS (Select the duplicate)</div>
+                    <div id="bigGrid" class="big-grid"></div>
+                </div>
+            </div>
+
+            <div class="reminder">
+                **// CORE LOGIC:** Living things **consume energy**, **reproduce**, **grow/change**, and **respond to stimuli**. Non-living things do not exhibit all these characteristics.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ======= Sound helpers (WebAudio) - KEPT UNCHANGED FOR FUNCTIONALITY ======= */
+        function tone(freq = 440, time = 0.12) {
+            try {
+                const C = new (window.AudioContext || window.webkitAudioContext)();
+                const o = C.createOscillator(); const g = C.createGain();
+                o.type = 'sine'; o.frequency.value = freq; g.gain.value = 0.14;
+                o.connect(g); g.connect(C.destination); o.start();
+                g.gain.exponentialRampToValueAtTime(0.0001, C.currentTime + time);
+                setTimeout(() => { o.stop(); C.close() }, (time + 0.05) * 1000);
+            } catch (e) { }
+        }
+        function correctSound() { tone(1000, 0.12); setTimeout(() => tone(1400, 0.09), 120); }
+        function wrongSound() { tone(220, 0.12); }
+
+        /* ======= Cartoon SVG icons (single source used for small & big) - KEPT UNCHANGED FOR FUNCTIONALITY ======= */
+        const ICONS = {
+            apple: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Apple">
+    <g>
+      <path fill="#d84315" d="M43 16c-2 0-5-1-8 1s-5 4-6 5-4 1-6-1-6-2-8 1c-2 3-3 10 1 16 4 6 12 11 20 11s17-6 22-13c4-7 3-15-1-19s-9-1-10-1z"/>
+      <path fill="#2e7d32" d="M34 6c-1 0-3 1-4 2-1 1-1 3 0 4s3 1 4 0 1-3 0-4c0 0-1-1-0-2z"/>
+      <path fill="#ff7043" d="M43 16c-2 0-5-1-8 1 6 2 11 1 14-1 0 0-1-1-6-1z" opacity="0.2"/>
+    </g>
+  </svg>`,
+
+            cat: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cat">
+    <g>
+      <path fill="#ffcc80" d="M9 28c0-8 6-14 12-14s7 1 12 1 7-1 12-1 12 6 12 14c0 8-6 18-12 22s-8 4-12 4-7 0-12-4S9 36 9 28z"/>
+      <path fill="#5d4037" d="M20 24c0 2 3 3 6 3s6-1 6-3-3-4-6-4-6 2-6 4z"/>
+      <circle cx="24" cy="30" r="2" fill="#3e2723"/>
+      <circle cx="40" cy="30" r="2" fill="#3e2723"/>
+    </g>
+  </svg>`,
+
+            plant: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plant">
+    <g>
+      <path fill="#8bc34a" d="M10 40c8-18 20-10 22-6 3-7 12-18 18-14 0 0-6 9-14 12 0 0 8 0 8 6 0 8-9 14-22 12-9-1-12-10-12-10z"/>
+      <path fill="#6d4c41" d="M30 54h4v8h-4z"/>
+    </g>
+  </svg>`,
+
+            bird: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bird">
+    <g>
+      <path fill="#90caf9" d="M8 36c6-8 22-6 28-4s12 8 20 6c0 0-2 6-8 8s-12 2-20 0S12 46 8 36z"/>
+      <circle cx="32" cy="28" r="4" fill="#ffeb3b"/>
+      <path d="M26 26c2 0 4 0 6 1" stroke="#0277bd" stroke-width="1.5" fill="none"/>
+    </g>
+  </svg>`,
+
+            fish: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fish">
+    <g>
+      <path fill="#4dd0e1" d="M8 32c8 0 14 8 28 8s20-8 28-8c-8-8-14-14-28-14S16 24 8 32z"/>
+      <circle cx="42" cy="28" r="3" fill="#01579b"/>
+      <path fill="#26c6da" d="M20 36c-4 2-8 6-12 8 4-6 8-8 12-8z"/>
+    </g>
+  </svg>`,
+
+            leaf: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Leaf">
+    <g>
+      <path fill="#66bb6a" d="M8 40c10-18 32-28 44-28-10 8-18 18-28 28-6 0-12-2-16 0z"/>
+      <path fill="#2e7d32" d="M32 12v40" opacity="0.12"/>
+    </g>
+  </svg>`,
+
+            rock: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rock">
+    <g>
+      <path fill="#9e9e9e" d="M10 38c0-10 12-20 22-20s26 8 26 16-10 14-20 18-28 0-28-14z"/>
+      <path fill="#757575" d="M18 36c4-4 10-6 18-6" opacity="0.15"/>
+    </g>
+  </svg>`,
+
+            bottle: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bottle">
+    <g>
+      <path fill="#b3e5fc" d="M26 8h12v6h-12z"/>
+      <path fill="#81d4fa" d="M22 16h20v28c0 6-6 8-10 8s-10-2-12-6V16z"/>
+      <path fill="#0288d1" d="M34 12h4v2h-4z" opacity="0.2"/>
+    </g>
+  </svg>`,
+
+            car: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Car">
+    <g>
+      <path fill="#ff8a65" d="M8 36l6-12h36l6 12v8H8z"/>
+      <circle cx="20" cy="48" r="4" fill="#37474f"/>
+      <circle cx="44" cy="48" r="4" fill="#37474f"/>
+    </g>
+  </svg>`,
+
+            ball: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ball">
+    <g>
+      <circle cx="32" cy="32" r="20" fill="#ffd54f" />
+      <path d="M12 32a20 20 0 0 0 40 0 20 20 0 0 0-40 0" stroke="#ef6c00" stroke-width="2" fill="none" />
+      <circle cx="32" cy="32" r="4" fill="#ff6f00"/>
+    </g>
+  </svg>`,
+
+            spoon: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spoon">
+    <g>
+      <path fill="#ffe0b2" d="M34 10c6 0 10 6 10 10s-4 10-10 10-10-6-10-10 4-10 10-10z"/>
+      <rect x="30" y="30" width="6" height="22" rx="3" fill="#bdbdbd"/>
+    </g>
+  </svg>`,
+
+            chair: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chair">
+    <g>
+      <rect x="10" y="18" width="44" height="12" rx="3" fill="#b39ddb"/>
+      <rect x="16" y="30" width="8" height="20" fill="#6a1b9a"/>
+      <rect x="40" y="30" width="8" height="20" fill="#6a1b9a"/>
+    </g>
+  </svg>`
+        };
+
+        /* ======= GAME DATA, State & Storage - KEPT UNCHANGED FOR FUNCTIONALITY ======= */
+        const ITEMS = [
+            { id: 'apple', label: 'Apple', kind: 'living', icon: 'apple' },
+            { id: 'cat', label: 'Cat', kind: 'living', icon: 'cat' },
+            { id: 'plant', label: 'Plant', kind: 'living', icon: 'plant' },
+            { id: 'bird', label: 'Bird', kind: 'living', icon: 'bird' },
+            { id: 'fish', label: 'Fish', kind: 'living', icon: 'fish' },
+            { id: 'leaf', label: 'Leaf', kind: 'living', icon: 'leaf' },
+
+            { id: 'rock', label: 'Rock', kind: 'nonliving', icon: 'rock' },
+            { id: 'bottle', label: 'Bottle', kind: 'nonliving', icon: 'bottle' },
+            { id: 'car', label: 'Car', kind: 'nonliving', icon: 'car' },
+            { id: 'ball', label: 'Ball', kind: 'nonliving', icon: 'ball' },
+            { id: 'spoon', label: 'Spoon', kind: 'nonliving', icon: 'spoon' },
+            { id: 'chair', label: 'Chair', kind: 'nonliving', icon: 'chair' }
+        ];
+
+        let score = parseInt(localStorage.getItem('ln_score') || 0);
+        let best = parseInt(localStorage.getItem('ln_best') || 0);
+        let roundCount = 1;
+        let selectedSmall = null;
+
+        /* ======= DOM refs - KEPT UNCHANGED FOR FUNCTIONALITY ======= */
+        const poolEl = document.getElementById('pool');
+        const bigGrid = document.getElementById('bigGrid');
+        const scoreEl = document.getElementById('score');
+        const bestEl = document.getElementById('best');
+        const roundEl = document.getElementById('round');
+
+        scoreEl.textContent = score;
+        bestEl.textContent = best;
+        roundEl.textContent = roundCount;
+
+        /* ======= Utility - KEPT UNCHANGED FOR FUNCTIONALITY ======= */
+        function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a; }
+        function makeSVGWrap(svgString, size = 48) { return `<div class="svg-wrap" style="width:${size}px;height:${size}px">${svgString}</div>`; }
+
+        /* ======= Build round - KEPT UNCHANGED FOR FUNCTIONALITY ======= */
+        function newRound() {
+            tone(880, 0.06);
+            selectedSmall = null;
+            roundCount++;
+            roundEl.textContent = roundCount;
+            poolEl.innerHTML = '';
+            bigGrid.innerHTML = '';
+            document.getElementById('pool').setAttribute('aria-hidden', 'false');
+
+            // choose 8 random items (4 living + 4 nonliving) to make variety
+            const living = ITEMS.filter(i => i.kind === 'living').slice();
+            const nonliving = ITEMS.filter(i => i.kind === 'nonliving').slice();
+            shuffle(living); shuffle(nonliving);
+            const set = living.slice(0, 4).concat(nonliving.slice(0, 4));
+            shuffle(set);
+
+            // create small icons (pool) — same svg used for small & big
+            set.forEach(it => {
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = 'tile small';
+                tile.dataset.id = it.id;
+                tile.innerHTML = makeSVGWrap(ICONS[it.icon], 56) + `<div style="font-size:12px;margin-top:6px;font-weight:600">${it.label}</div>`; /* Bigger SVG/text */
+                tile.onclick = () => selectSmall(it.id, tile);
+                poolEl.appendChild(tile);
+            });
+
+            // create big icons (grid) — includes same set but shuffled with some decoy ordering
+            const bigSet = shuffle(set.slice());
+            bigSet.forEach(it => {
+                const card = document.createElement('div');
+                card.className = 'big-card';
+                card.dataset.id = it.id;
+                card.innerHTML = makeSVGWrap(ICONS[it.icon], 72) + `<div style="margin-top:6px;font-weight:700">${it.label}</div>`; /* Bigger SVG/text */
+                card.onclick = () => selectBig(it.id, card);
+                bigGrid.appendChild(card);
+            });
+
+            // subtle focus for accessibility
+            poolEl.querySelector('button')?.focus();
+        }
+
+        /* ======= Selection handlers (Modified animation/outline colors) ======= */
+        function selectSmall(id, el) {
+            selectedSmall = id;
+            // visual highlight (using new color variables)
+            Array.from(poolEl.children).forEach(t => t.style.outline = 'none');
+            // This relies on the CSS rule: .tile[style*="outline"]
+            el.style.outline = `3px solid ${getComputedStyle(document.documentElement).getPropertyValue('--accent-secondary')}30`; /* Soft orange outline */
+            document.getElementById('pool').setAttribute('aria-live', 'polite');
+            tone(660, 0.06);
+        }
+
+        function selectBig(id, el) {
+            if (!selectedSmall) {
+                wrongSound();
+                return alert('Please pick a small icon first (left side).');
+            }
+            // Clear small selection visual first
+            Array.from(poolEl.children).forEach(t => t.style.outline = 'none');
+
+            if (id === selectedSmall) {
+                // correct
+                correctSound();
+                score += 2;
+                localStorage.setItem('ln_score', score);
+                if (score > best) { best = score; localStorage.setItem('ln_best', best); }
+                scoreEl.textContent = score;
+                bestEl.textContent = best;
+                // animate success (using new color variables)
+                // This relies on the CSS rule: .big-card[style*="box-shadow"]
+                el.style.boxShadow = `0 0 0 6px ${getComputedStyle(document.documentElement).getPropertyValue('--ok')}30`;
+                el.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--ok');
+                el.style.backgroundColor = '#0d1a0d'; // Set the success background color
+                // remove matched small tile
+                const smallTile = poolEl.querySelector(`[data-id="${id}"]`);
+                if (smallTile) smallTile.disabled = true, smallTile.style.opacity = '0.4';
+                // visually mark big card as matched
+                el.style.opacity = '0.7';
+                el.style.cursor = 'default';
+                el.onclick = null; // Disable further clicks
+                // clear selected
+                selectedSmall = null;
+            } else {
+                // wrong
+                wrongSound();
+                // small penalty or no penalty: small negative to encourage care
+                score = Math.max(0, score - 0);
+                localStorage.setItem('ln_score', score);
+                scoreEl.textContent = score;
+                // Animate wrong choice (relies on the CSS rule: .big-card[style*="transform"])
+                el.style.transform = 'translate(6px, 0)';
+                el.style.borderWidth = '4px';
+                el.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--bad');
+                // Temporarily add box-shadow for a glow effect during the shake
+                el.style.boxShadow = `0 0 10px ${getComputedStyle(document.documentElement).getPropertyValue('--bad')}`;
+                
+                setTimeout(() => {
+                    // Reset styles after shake
+                    el.style.transform = '';
+                    el.style.borderWidth = '3px';
+                    el.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary');
+                    el.style.boxShadow = '';
+                }, 160);
+                selectedSmall = null; /* Force re-selection after mistake */
+            }
+
+            // check if all matched
+            const remaining = Array.from(poolEl.children).filter(t => !t.disabled);
+            if (remaining.length === 0) {
+                setTimeout(() => {
+                    correctSound();
+                    alert('ACCESS GRANTED. All units matched. Loading next set.');
+                    newRound();
+                }, 600);
+            }
+        }
+
+        /* ======= Controls - KEPT UNCHANGED FOR FUNCTIONALITY ======= */
+        document.getElementById('new').addEventListener('click', () => {
+            newRound();
+        });
+        document.getElementById('reset-score').addEventListener('click', () => {
+            if (confirm('CLEAR SAVED SCORE? This action cannot be undone.')) { score = 0; best = 0; localStorage.removeItem('ln_score'); localStorage.removeItem('ln_best'); scoreEl.textContent = score; bestEl.textContent = best; tone(440, 0.06); }
+        });
+
+        /* ======= Init first round - KEPT UNCHANGED FOR FUNCTIONALITY ======= */
+        (function init() {
+            // initialize round 0 content (so children exist)
+            roundCount = 0;
+            roundEl.textContent = roundCount;
+            scoreEl.textContent = score;
+            bestEl.textContent = best;
+            newRound();
+        })();
+    </script>
+</body>
+
+</html>

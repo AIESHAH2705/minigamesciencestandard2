@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Unit 9 — Neon Hydrology Challenge</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Space+Grotesk:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ----------------------- 1. NEON VARIABLES & BASE ----------------------- */
+    :root {
+      --bg: #110022;
+      /* Deep violet background */
+      --accent: #ff00ff;
+      /* Neon Magenta/Pink */
+      --dark-text: #e0ccff;
+      /* Off-white neon text */
+      --correct: #00ff00;
+      /* Neon Green */
+      --wrong: #ff3333;
+      /* Neon Red */
+      --shadow-light: rgba(255, 0, 255, 0.4);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--dark-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 20px 10px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent);
+      font-size: clamp(1.5em, 5vw, 2.5em);
+      font-family: 'Major Mono Display', monospace;
+    }
+
+    p {
+      font-size: 1em;
+      color: #aa88cc;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 12px;
+      width: 95%;
+      flex-grow: 1;
+    }
+
+    .card {
+      background: #220044;
+      padding: 25px;
+      border-radius: 15px;
+      border: 3px solid #660066;
+      box-shadow: 0 0 15px var(--shadow-light);
+      text-align: center;
+    }
+
+    /* ----------------------- 2. WHEEL STYLES ----------------------- */
+    .wheel-container {
+      position: relative;
+      margin: 25px auto;
+      width: clamp(200px, 60vw, 300px);
+      height: clamp(200px, 60vw, 300px);
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 10px solid var(--accent);
+      background: #1a0033;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 20px var(--accent);
+    }
+
+    .wheel-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 75px;
+      height: 75px;
+      background: #330066;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1em;
+      font-weight: 700;
+      color: var(--correct);
+      border: 4px solid var(--correct);
+      text-shadow: 0 0 5px var(--correct);
+      box-shadow: 0 0 10px var(--correct);
+      z-index: 10;
+      font-family: 'Major Mono Display', monospace;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 35px;
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent);
+      z-index: 20;
+    }
+
+    /* ----------------------- 3. BUTTONS & QUIZ ----------------------- */
+    .btn {
+      padding: 10px 15px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      text-shadow: 0 0 5px var(--bg);
+      transition: background 0.2s, box-shadow 0.2s;
+      font-family: 'Space Grotesk', sans-serif;
+      margin: 5px;
+      /* Add margin for mobile touch targets */
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #ff66ff;
+      box-shadow: 0 0 10px #ff66ff;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #quiz-area {
+      margin-top: 25px;
+      border-top: 1px dashed #660066;
+      /* Use a fixed neon color for the divider */
+      padding-top: 15px;
+    }
+
+    #question {
+      font-size: 1.1em;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--dark-text);
+    }
+
+    .option {
+      display: block;
+      padding: 12px;
+      /* Increased padding for easier mobile tapping */
+      margin-bottom: 10px;
+      border: 2px dashed #aa88cc;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #330066;
+      text-align: left;
+      color: var(--dark-text);
+      text-shadow: 0 0 2px var(--dark-text);
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .option:hover {
+      background: #440088;
+      border-color: var(--accent);
+      box-shadow: 0 0 5px var(--accent);
+    }
+
+    .option.correct {
+      background: #004400;
+      border-color: var(--correct);
+      color: var(--correct);
+      font-weight: 700;
+      box-shadow: 0 0 10px var(--correct);
+      text-shadow: 0 0 5px var(--correct);
+    }
+
+    .option.wrong {
+      background: #440000;
+      border-color: var(--wrong);
+      color: var(--wrong);
+      box-shadow: 0 0 10px var(--wrong);
+      text-shadow: 0 0 5px var(--wrong);
+    }
+
+    #feedback-message {
+      margin-top: 15px;
+      font-weight: bold;
+      min-height: 24px;
+      font-family: 'Major Mono Display', monospace;
+    }
+
+    .score-area {
+      margin-top: 15px;
+      font-size: 1.2em;
+      font-weight: 700;
+      color: var(--dark-text);
+      font-family: 'Major Mono Display', monospace;
+    }
+
+    /* ----------------------- 4. MOBILE/TABLET OPTIMIZATION ----------------------- */
+    /* Target screens smaller than 600px (standard phone portrait) */
+    @media (max-width: 600px) {
+      .card {
+        padding: 15px;
+        /* Reduce card padding for compact look */
+        border-radius: 10px;
+      }
+
+      h1 {
+        font-size: 1.2em;
+        /* Ensure title fits nicely */
+      }
+
+      .wheel-container {
+        /* Maximize wheel size on small screens (60vw is already good, just ensure minimum is met) */
+        width: 200px;
+        height: 200px;
+        margin: 15px auto;
+      }
+
+      .wheel-center {
+        width: 60px;
+        /* Smaller center circle */
+        height: 60px;
+        font-size: 0.9em;
+      }
+
+      .btn {
+        display: block;
+        /* Make buttons stack instead of inline */
+        width: calc(100% - 10px);
+        /* Fill the width */
+        margin: 5px 0;
+      }
+
+      .option {
+        font-size: 0.9em;
+        /* Slightly smaller options text */
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+        <h1>⚡ Unit 9: NEON HYDROLOGY LAB</h1>
+        <p>Spin the wheel to initiate the phase test, then select the correct definition.</p>
+  </header>
+
+  <div class="wrap">
+        <div class="card">
+              
+              <div class="wheel-container">
+                    <div class="wheel" id="wheel">
+                          <div class="wheel-center">SPIN</div>
+                      </div>
+                    <div class="pointer">▲</div>
+                </div>
+              
+              <div id="quiz-area" style="display: none;">
+                    <div id="question"></div>
+                    <div id="options"></div>
+                    <div id="feedback-message"></div>
+                </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: center;">
+        <button id="spin" class="btn">Initiate Spin</button>
+        <a class="btn" href="index.html" style="background:#666;">Back to Index</a>
+      </div>
+              
+              <div class="score-area">SCORE: <span id="score">0</span></div>
+         
+    </div>
+  </div>
+
+  <script>
+    function beep(f, d = 0.12) { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(); const g = a.createGain(); o.connect(g); g.connect(a.destination); o.start(); o.frequency.value = f; g.gain.value = 0.14; g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d); setTimeout(() => { o.stop(); a.close() }, d * 1000 + 50) } catch (e) { } }
+
+    const stages = ['Evaporation', 'Condensation', 'Precipitation', 'Collection'];
+    const stageMap = {
+      'Evaporation': {
+        question: "Which energy source drives Evaporation, turning liquid water into vapor?",
+        options: ["Wind power", "The Earth's core heat", "Solar energy (the Sun)", "Lunar gravity"],
+        answer: "Solar energy (the Sun)"
+      },
+      'Condensation': {
+        question: "What forms when water vapor cools and turns back into tiny liquid droplets?",
+        options: ["Fog or clouds", "Dew or frost", "Hailstones", "Groundwater"],
+        answer: "Fog or clouds"
+      },
+      'Precipitation': {
+        question: "Which of these is NOT a form of Precipitation?",
+        options: ["Rain", "Sleet", "Snow", "Transpiration"],
+        answer: "Transpiration"
+      },
+      'Collection': {
+        question: "Where does water typically accumulate during the Collection stage?",
+        options: ["Underground aquifers", "Glaciers and snowcaps", "Oceans, rivers, and lakes", "All of the above"],
+        answer: "All of the above"
+      }
+    };
+
+    let score = parseInt(localStorage.getItem('u9_score') || 0);
+    document.getElementById('score').textContent = score;
+
+    const wheelEl = document.getElementById('wheel');
+    const centerEl = document.querySelector('.wheel-center');
+    const spinBtn = document.getElementById('spin');
+    const quizArea = document.getElementById('quiz-area');
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const feedbackEl = document.getElementById('feedback-message');
+
+    let currentStage = null;
+    let isSpinning = false;
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      quizArea.style.display = 'none';
+      feedbackEl.textContent = '';
+      feedbackEl.style.color = 'var(--dark-text)';
+      feedbackEl.style.textShadow = 'none';
+      spinBtn.disabled = true;
+      centerEl.textContent = 'SPINNING';
+      centerEl.style.color = 'var(--accent)';
+      centerEl.style.borderColor = 'var(--accent)';
+      centerEl.style.boxShadow = '0 0 10px var(--accent)';
+
+      const rnd = Math.floor(Math.random() * stages.length);
+      currentStage = stages[rnd];
+
+      // Calculate rotation angle (Logic remains the same to fake the spin)
+      const baseAngle = 360 * 5;
+      const targetAngle = baseAngle + (rnd * 90) + 45;
+      const finalAngle = targetAngle - (Math.random() * 40) + 20;
+
+      wheelEl.style.transition = 'transform 4s cubic-bezier(.2,.8,.2,1)';
+      wheelEl.style.transform = `rotate(-${finalAngle}deg)`;
+
+      beep(700, 0.1);
+
+      setTimeout(() => {
+        isSpinning = false;
+
+        // Normalize angle for clean start next time
+        wheelEl.style.transition = 'none';
+        const normalizedAngle = finalAngle % 360;
+        wheelEl.style.transform = `rotate(-${normalizedAngle}deg)`;
+
+        centerEl.textContent = currentStage.toUpperCase();
+        centerEl.style.color = 'var(--correct)';
+        centerEl.style.borderColor = 'var(--correct)';
+        centerEl.style.boxShadow = '0 0 10px var(--correct)';
+
+        showQuiz(currentStage);
+      }, 4000);
+    }
+
+    function showQuiz(stage) {
+      const quizData = stageMap[stage];
+      questionEl.textContent = `PHASE DETECTED: ${stage.toUpperCase()}. ${quizData.question}`;
+      optionsEl.innerHTML = '';
+
+      const shuffledOptions = quizData.options.slice().sort(() => Math.random() - 0.5);
+
+      shuffledOptions.forEach(option => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.textContent = option;
+        div.dataset.answer = option;
+        div.addEventListener('click', handleAnswer);
+        optionsEl.appendChild(div);
+      });
+
+      quizArea.style.display = 'block';
+    }
+
+    function handleAnswer(e) {
+      // Disable all options after one is clicked
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.removeEventListener('click', handleAnswer);
+        opt.style.cursor = 'default';
+      });
+
+      const selectedAnswer = e.currentTarget.dataset.answer;
+      const correctAnswer = stageMap[currentStage].answer;
+
+      if (selectedAnswer === correctAnswer) {
+        // Correct
+        e.currentTarget.classList.add('correct');
+        feedbackEl.textContent = `ACCESS GRANTED: +10 POINTS`;
+        feedbackEl.style.color = 'var(--correct)';
+        feedbackEl.style.textShadow = '0 0 5px var(--correct)';
+        beep(1200, 0.12);
+
+        score += 10;
+      } else {
+        // Wrong
+        e.currentTarget.classList.add('wrong');
+
+        // Highlight correct answer
+        document.querySelectorAll('.option').forEach(opt => {
+          if (opt.dataset.answer === correctAnswer) {
+            opt.classList.add('correct');
+          }
+        });
+
+        feedbackEl.textContent = `ACCESS DENIED: CORRECT WAS ${correctAnswer.toUpperCase()}`;
+        feedbackEl.style.color = 'var(--wrong)';
+        feedbackEl.style.textShadow = '0 0 5px var(--wrong)';
+        beep(220, 0.12);
+
+        score = Math.max(0, score - 5);
+      }
+
+      localStorage.setItem('u9_score', score);
+      document.getElementById('score').textContent = score;
+
+      // Wait a moment before re-enabling spin
+      setTimeout(() => {
+        spinBtn.disabled = false;
+        centerEl.textContent = 'SPIN';
+        centerEl.style.color = 'var(--accent)';
+        centerEl.style.borderColor = 'var(--accent)';
+        centerEl.style.boxShadow = '0 0 10px var(--accent)';
+
+        feedbackEl.textContent = '';
+        feedbackEl.style.textShadow = 'none';
+      }, 2000);
+    }
+
+    document.getElementById('spin').addEventListener('click', spinWheel);
+
+    // Initial setup
+    wheelEl.style.transform = 'rotate(0deg)';
+    centerEl.textContent = 'SPIN';
+  </script>
+</body>
+
+</html>

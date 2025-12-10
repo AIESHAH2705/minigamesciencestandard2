@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Unit 7 — Neon Circuit Builder Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ----------------------- VARIABLES & BASE STYLES (NEON THEME) ----------------------- */
+        :root {
+            --bg: #0d1a26;
+            /* Dark space blue */
+            --accent: #00ffcc;
+            /* Bright Cyan Neon */
+            --dark-text: #fff;
+            --success-glow: 0 0 10px 4px #00ffcc, 0 0 20px 8px #00aaff;
+            /* Cyan/Blue Glow */
+            --error-color: #ff3366;
+            /* Neon Red/Pink */
+            --secondary-accent: #ff00ff;
+            /* Magenta Neon */
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Chakra Petch', sans-serif;
+            background: var(--bg);
+            color: var(--dark-text);
+            padding-bottom: 50px;
+        }
+
+        header {
+            position: relative;
+            /* Crucial for positioning the absolute child link */
+            padding: 24px;
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(0, 255, 204, 0.2);
+        }
+
+        /* NEW CSS FOR THE BACK TO INDEX LINK */
+        #index-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            font-size: 0.9em;
+            z-index: 10;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--accent);
+            text-shadow: 0 0 8px var(--accent), 0 0 12px #00aaff;
+            letter-spacing: 2px;
+        }
+
+        h3 {
+            color: var(--secondary-accent);
+            text-shadow: 0 0 5px var(--secondary-accent);
+            border-bottom: 1px dashed rgba(255, 0, 255, 0.3);
+            padding-bottom: 5px;
+        }
+
+        p {
+            color: #ccc;
+        }
+
+        .wrap {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 12px;
+        }
+
+        /* ----------------------- DRAG & DROP PARTS ----------------------- */
+        .panel {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            /* Allows wrapping on smaller screens */
+        }
+
+        .parts {
+            flex: 1;
+            min-width: 200px;
+            background: #1a3040;
+            /* Slightly lighter dark blue */
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.15);
+            border: 1px solid rgba(0, 255, 204, 0.4);
+        }
+
+        .part {
+            padding: 12px;
+            border: 2px solid var(--secondary-accent);
+            background: rgba(255, 0, 255, 0.1);
+            color: var(--secondary-accent);
+            text-shadow: 0 0 4px var(--secondary-accent);
+            margin-bottom: 12px;
+            border-radius: 8px;
+            cursor: grab;
+            transition: 0.1s;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .part:active {
+            background: rgba(255, 0, 255, 0.3);
+            box-shadow: 0 0 10px var(--secondary-accent);
+        }
+
+        /* ----------------------- CIRCUIT BOARD ----------------------- */
+        .circuit {
+            flex: 2;
+            min-width: 350px;
+            background: #000;
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid var(--accent);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
+        }
+
+        .circuit-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto 80px auto;
+            gap: 10px;
+            align-items: center;
+            justify-items: center;
+        }
+
+        .slot {
+            width: 100%;
+            height: 60px;
+            border: 2px dashed #444;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            color: #555;
+            transition: border-color 0.2s, background 0.2s;
+            font-size: 0.8em;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .slot.hover {
+            border-color: var(--accent);
+            background: #222;
+            box-shadow: 0 0 8px rgba(0, 255, 204, 0.5);
+        }
+
+        /* Placement specific styles */
+        .placed-part {
+            font-size: 30px;
+            color: var(--accent);
+            border: none;
+            background: transparent;
+            cursor: default;
+            padding: 0;
+            line-height: 1;
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .placed-part[data-part="wire"] {
+            font-size: 40px;
+            color: #999;
+            text-shadow: none;
+        }
+
+        /* Ensure bulb glow carries over */
+        .placed-part[data-part="bulb"].on {
+            text-shadow: var(--success-glow);
+            color: var(--accent);
+        }
+
+        /* Layout for the loop - Same as original */
+        #slotC {
+            grid-column: 2 / 4;
+            grid-row: 3;
+            height: 80px;
+        }
+
+        #slotA {
+            grid-column: 1 / 2;
+            grid-row: 1;
+        }
+
+        #slotB {
+            grid-column: 2 / 3;
+            grid-row: 1;
+        }
+
+        #slotD {
+            grid-column: 3 / 4;
+            grid-row: 1;
+        }
+
+        #slotE {
+            grid-column: 4 / 5;
+            grid-row: 1;
+        }
+
+        .connect-line {
+            height: 4px;
+            background: #333;
+            /* Darker lines */
+            border-radius: 2px;
+            z-index: 0;
+            box-shadow: 0 0 2px #555;
+        }
+
+        /* Horizontal lines */
+        .connect-line:nth-child(5) {
+            grid-column: 1 / 5;
+            grid-row: 1;
+            margin-top: -65px;
+        }
+
+        .connect-line:nth-child(6) {
+            grid-column: 2 / 4;
+            grid-row: 3;
+            margin-bottom: -65px;
+        }
+
+        /* Vertical lines */
+        .connect-line:nth-child(7) {
+            grid-column: 4 / 5;
+            grid-row: 1 / 4;
+            width: 4px;
+            height: 100%;
+            margin-left: 50%;
+        }
+
+        .connect-line:nth-child(8) {
+            grid-column: 1 / 2;
+            grid-row: 1 / 4;
+            width: 4px;
+            height: 100%;
+            margin-left: 50%;
+        }
+
+
+        /* ----------------------- FEEDBACK & CONTROLS ----------------------- */
+        #lightbulb-display {
+            font-size: 100px;
+            transition: all 0.3s ease-in-out;
+            margin: 20px 0 10px;
+            line-height: 1;
+            color: #333;
+            /* Off state color */
+            text-shadow: none;
+        }
+
+        #lightbulb-display.on {
+            color: var(--accent);
+            text-shadow: var(--success-glow);
+        }
+
+        #result {
+            margin-top: 10px;
+            font-weight: bold;
+            min-height: 30px;
+            color: var(--error-color);
+            text-shadow: 0 0 5px rgba(255, 51, 102, 0.5);
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: var(--bg);
+            text-decoration: none;
+            border: 2px solid var(--accent);
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.4);
+        }
+
+        .btn:hover {
+            background: #fff;
+            color: var(--bg);
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-accent) !important;
+            border-color: var(--secondary-accent) !important;
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.4);
+            color: var(--dark-text) !important;
+        }
+
+        .btn-secondary:hover {
+            background: #ff66ff !important;
+            box-shadow: 0 0 15px var(--secondary-accent);
+        }
+
+
+        /* Mobile adjustment */
+        @media (max-width: 600px) {
+            .panel {
+                flex-direction: column;
+            }
+
+            .circuit {
+                min-width: unset;
+            }
+
+            /* HEADER ADJUSTMENT FOR MOBILE */
+            #index-link {
+                position: static;
+                /* Make it flow normally */
+                display: block;
+                width: calc(100% - 40px);
+                margin: 10px auto 0;
+                text-align: center;
+            }
+
+            header {
+                padding-top: 5px;
+                /* Adjust padding when link is static */
+            }
+
+            .circuit-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: auto auto 80px;
+                gap: 5px;
+            }
+
+            #slotA,
+            #slotB,
+            #slotD,
+            #slotE {
+                grid-column: auto / span 1;
+                grid-row: auto;
+            }
+
+            #slotA {
+                grid-column: 1 / 2;
+                grid-row: 1;
+            }
+
+            #slotB {
+                grid-column: 2 / 3;
+                grid-row: 1;
+            }
+
+            #slotD {
+                grid-column: 1 / 2;
+                grid-row: 2;
+            }
+
+            #slotE {
+                grid-column: 2 / 3;
+                grid-row: 2;
+            }
+
+            #slotC {
+                grid-column: 1 / 3;
+                grid-row: 3;
+            }
+
+            .connect-line {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="index.html" id="index-link" class="btn btn-secondary">← Back to Index</a>
+        <h1>⚡ UNIT 7 — NEON CIRCUIT LAB</h1>
+        <p>Build a working Series Circuit: 1 Battery + 1 Bulb + 3 Wires in a loop.</p>
+    </header>
+
+    <div class="wrap">
+        <div class="panel">
+            <div class="parts">
+                <h3>Available Components</h3>
+                <div class="part" draggable="true" data-part="battery">🔋 Power Source</div>
+                <div class="part" draggable="true" data-part="wire">🔌 Conductor Wire</div>
+                <div class="part" draggable="true" data-part="bulb">💡 Load / Bulb</div>
+                <div class="part" draggable="true" data-part="switch">🔘 Switch (Optional)</div>
+                <div style="margin-top:25px">
+                    <button id="reset" class="btn btn-secondary">Reset Board</button>
+                </div>
+                <div style="margin-top:15px; font-size:1.1em; color: var(--accent);">
+                    Score: <span id="score" style="text-shadow: 0 0 5px var(--accent);">0</span>
+                </div>
+            </div>
+
+            <div class="circuit">
+                <div style="text-align:center;">
+                    <div id="lightbulb-display" class="lightbulb-display">💡</div>
+                    <div id="result">Place a Battery, a Bulb, and Wires in a complete loop.</div>
+                </div>
+
+                <h3>Circuit Diagram</h3>
+                <div class="circuit-grid">
+                    <div class="connect-line"></div>
+                    <div class="connect-line"></div>
+                    <div class="connect-line"></div>
+                    <div class="connect-line"></div>
+
+                    <div class="slot" data-slot="A" id="slotA">Source</div>
+                    <div class="slot" data-slot="B" id="slotB">Wire 1</div>
+                    <div class="slot" data-slot="D" id="slotD">Switch/Wire</div>
+                    <div class="slot" data-slot="E" id="slotE">Wire 2</div>
+
+                    <div class="slot" data-slot="C" id="slotC" style="font-size: 1em;">The Load (Bulb)</div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 0. UTILITIES & SETUP ---
+        function beep(f, d = 0.12) {
+            try {
+                const a = new(window.AudioContext || window.webkitAudioContext)();
+                const o = a.createOscillator();
+                const g = a.createGain();
+                o.connect(g);
+                g.connect(a.destination);
+                o.start();
+                o.frequency.value = f;
+                g.gain.value = 0.14;
+                g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d);
+                setTimeout(() => {
+                    o.stop();
+                    a.close()
+                }, d * 1000 + 50)
+            } catch (e) {}
+        }
+
+        let score = parseInt(localStorage.getItem('u7_score') || 0);
+        const scoreEl = document.getElementById('score');
+        scoreEl.textContent = score;
+
+        // Element Maps
+        const partsMap = {
+            'battery': '🔋',
+            'wire': '—', // Use a dash for wire visually in a slot
+            'bulb': '💡',
+            'switch': '🔘',
+        };
+
+        const slots = document.querySelectorAll('.slot');
+        const resultEl = document.getElementById('result');
+        const bulbDisplayEl = document.getElementById('lightbulb-display');
+        const resetBtn = document.getElementById('reset');
+
+        // --- 1. DRAG START ---
+        document.querySelectorAll('.part').forEach(p => {
+            p.addEventListener('dragstart', e => {
+                // Set the component type being dragged
+                e.dataTransfer.setData('text/plain', p.dataset.part);
+            });
+        });
+
+        // --- 2. DROP HANDLERS ---
+        slots.forEach(s => {
+            s.addEventListener('dragover', e => {
+                e.preventDefault(); // Allows drop
+                e.currentTarget.classList.add('hover');
+            });
+
+            s.addEventListener('dragleave', e => e.currentTarget.classList.remove('hover'));
+            s.addEventListener('dragenter', e => e.currentTarget.classList.add('hover'));
+
+            s.addEventListener('drop', e => {
+                e.preventDefault();
+                e.currentTarget.classList.remove('hover');
+
+                const part = e.dataTransfer.getData('text/plain');
+
+                // Update slot appearance and data
+                e.currentTarget.innerHTML = partsMap[part] || part;
+                e.currentTarget.dataset.part = part;
+                e.currentTarget.classList.add('placed-part');
+                e.currentTarget.classList.remove('on'); // Clear old glow state
+
+                checkCircuit(); // Check circuit state
+            });
+        });
+
+        // --- 3. CORE LOGIC ---
+        function checkCircuit() {
+            // Get the component placed in each slot
+            const parts = {
+                A: document.getElementById('slotA').dataset.part,
+                B: document.getElementById('slotB').dataset.part,
+                C: document.getElementById('slotC').dataset.part,
+                D: document.getElementById('slotD').dataset.part,
+                E: document.getElementById('slotE').dataset.part,
+            };
+
+            let isCircuitComplete = false;
+
+            // --- A. Component Placement Check ---
+
+            const slotCIsBulb = parts.C === 'bulb';
+            const hasBattery = Object.values(parts).includes('battery');
+            const hasBulb = Object.values(parts).includes('bulb');
+
+            if (slotCIsBulb) {
+                // Count components in the loop slots (A, B, D, E)
+                const loopParts = [parts.A, parts.B, parts.D, parts.E];
+
+                const batteryCount = loopParts.filter(p => p === 'battery').length;
+                // 'wire' and 'switch' are considered valid connections
+                const wireOrSwitchCount = loopParts.filter(p => p === 'wire' || p === 'switch').length;
+
+                // For a simple working series circuit (closed loop):
+                // 1. Slot C must be the Bulb.
+                // 2. The other 4 slots must contain exactly 1 Battery and 3 Connections (Wire/Switch).
+                if (batteryCount === 1 && wireOrSwitchCount === 3) {
+                    isCircuitComplete = true;
+                }
+            }
+
+            // --- B. Feedback and Scoring ---
+
+            if (isCircuitComplete) {
+                // SUCCESS
+                bulbDisplayEl.classList.add('on');
+                // Also set the bulb emoji in slot C to 'on' state (for visual consistency)
+                document.getElementById('slotC').classList.add('on');
+                bulbDisplayEl.textContent = '💡';
+                resultEl.textContent = 'SUCCESS! Current is flowing and the bulb is brightly lit!';
+                resultEl.style.color = 'var(--accent)';
+                resultEl.style.textShadow = 'var(--success-glow)';
+
+                // Reward score (only add points if the current score is not already a successful multiple of 10)
+                const currentScore = parseInt(scoreEl.textContent);
+                if (currentScore % 10 !== 0 || currentScore === 0) {
+                    beep(1200, 0.12);
+                    score += 10;
+                    localStorage.setItem('u7_score', score);
+                    scoreEl.textContent = score;
+                }
+
+            } else {
+                // FAILURE / Incomplete
+                bulbDisplayEl.classList.remove('on');
+                document.getElementById('slotC').classList.remove('on');
+                bulbDisplayEl.textContent = '🔌'; // Show broken circuit symbol
+                resultEl.style.color = 'var(--error-color)';
+                resultEl.style.textShadow = '0 0 5px rgba(255, 51, 102, 0.5)';
+
+                // More specific feedback
+                if (!hasBattery) {
+                    resultEl.textContent = 'ERROR: No Power Source (Battery) detected.';
+                } else if (!hasBulb) {
+                    resultEl.textContent = 'ERROR: No Load (Bulb) detected.';
+                } else if (parts.C !== 'bulb') {
+                    resultEl.textContent = 'ERROR: The Load (Bulb) must be connected at position C.';
+                } else {
+                    resultEl.textContent = 'ERROR: Circuit loop is incomplete or has incorrect components.';
+                }
+
+                beep(220, 0.05); // Quick feedback beep
+            }
+        }
+
+        // --- 4. RESET BOARD ---
+        resetBtn.addEventListener('click', () => {
+            slots.forEach(s => {
+                s.dataset.part = '';
+                s.classList.remove('placed-part', 'on', 'hover');
+
+                // Reset text based on slot ID
+                if (s.id === 'slotA') s.textContent = 'Source';
+                else if (s.id === 'slotC') s.textContent = 'The Load (Bulb)';
+                else if (s.id === 'slotD') s.textContent = 'Switch/Wire';
+                else if (s.id === 'slotB') s.textContent = 'Wire 1';
+                else if (s.id === 'slotE') s.textContent = 'Wire 2';
+            });
+
+            // Reset light and message
+            bulbDisplayEl.classList.remove('on');
+            bulbDisplayEl.textContent = '💡';
+            resultEl.textContent = 'Place a Battery, a Bulb, and Wires in a complete loop.';
+            resultEl.style.color = 'var(--dark-text)'; // Default color for initial instruction
+            resultEl.style.textShadow = 'none';
+        });
+
+        // Initial check to set the display on load
+        checkCircuit();
+    </script>
+</body>
+
+</html>
